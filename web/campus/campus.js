@@ -1,12 +1,12 @@
 import {locator,shareOnMap} from './locator.js?v=1225fix';
 import {setupFullscreen} from './fullscreen.js?v=1225land';
-import {furnish} from './classroom-props.js?v=1225zhe';
+import {furnish} from './classroom-props.js?v=1228photo';
 import {createCCD} from './ccd.js?v=1225hud';
 import {pointing} from './point.js';
 import {indoorLight,classroomFinish,transoms} from './classroom.js?v=platform2';
 import {buildAccess} from './access.js?v=1225rooms';
 import {buildClassroomPortals} from './classroom-portals.js?v=1225rooms';
-import {buildClassroomVariant,CLASSROOM_VARIANTS} from './students/classroom-variants.js?v=1225rooms';
+import {buildClassroomVariant,CLASSROOM_VARIANTS} from './students/classroom-variants.js?v=1228photo';
 import {label} from './interface.js?v=1225hud';
 import {prepare} from './performance.js?v=stream2';
 import {partitionStaticSteps} from './visibility.js?v=stream3';
@@ -32,7 +32,7 @@ import {grove} from './grove.js?v=1225fix';
 import {precipitation} from './weather.js?v=1224';
 import {walking,corridorObstacles} from './ground.js?v=1225fix';
 import {examSign} from './sign.js';
-import {buildLandmarks} from './stele.js?v=1225honor';
+import {buildLandmarks} from './stele.js?v=1228photo';
 import {createHudController} from './hud.js?v=1225land';
 import * as T from './three.module.min.js';
 
@@ -701,7 +701,7 @@ export async function build(grade,lighting,progress,classroomMode='portal'){
    space.beforeRender?.(renderer,cam,player,at);
    canvas.dataset.body=String(player.visible);canvas.dataset.classmates='0';
    canvas.dataset.pose=JSON.stringify([...cam.position.toArray(),...cam.quaternion.toArray(),cam.zoom,cam.aspect]);
-   animated=false;renderer.render(space.scene,cam);painted=performance.now();return;
+   animated=!!space.isClassroomPortal;renderer.render(space.scene,cam);painted=performance.now();return;
   }
   const interior=!map&&!plan&&rooms.at(pos.x,pos.y,pos.z), room=interior?.room;
   const clockState=gameClock();
@@ -737,7 +737,7 @@ export async function build(grade,lighting,progress,classroomMode='portal'){
   if(!lite&&inZone&&!animated) animated=nav.grove.some(([x,y,z])=>Math.hypot(pos.x-x,pos.z-z,pos.y-y)<32);
   if(students.show(active,map||plan))animated=true;
   if(classroomPortals.update(pos,now,map||plan||!!space))animated=true;
-  if(interior&&clockState.slot.zone==='class')animated=true;
+  if(interior)animated=true;
   canvas.dataset.body=String(player.visible);
   updatePeers?.(active,map||plan,clean);polishedFloor(active,now,refresh);refresh=false;renderer.render(scene,active);painted=performance.now();canvas.dataset.reflections=water.captures;canvas.dataset.calls=renderer.info.render.calls;canvas.dataset.faces=renderer.info.render.triangles;
   canvas.dataset.pose=JSON.stringify([...active.position.toArray(),...active.quaternion.toArray(),active.zoom,active.aspect]);

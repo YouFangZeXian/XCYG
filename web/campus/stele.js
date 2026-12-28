@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import { buildCampusPhotoDetails, detailsBlocked } from './campus-details.js?v=1228photo';
 
 // Campus custom landmarks:
 // 1. Library southwest crescent lawn double-sided granite stele
@@ -501,6 +502,7 @@ function buildHonorBoards(scene, tier, queue) {
 }
 
 export function steleBlocked(x, z) {
+  if (detailsBlocked(x, z)) return true;
   const dx = x - STELE_POS.x;
   const dz = z - STELE_POS.z;
   const c = Math.cos(-STELE_POS.rotY), s = Math.sin(-STELE_POS.rotY);
@@ -517,6 +519,7 @@ export function steleBlocked(x, z) {
 
 export function buildLandmarks(scene, tier, onReady) {
   const jobs = [], meshes = [];
+  for (const dm of buildCampusPhotoDetails(scene)) meshes.push(dm);
   for (const build of [buildStele, buildHigh1ZhiSign, buildHonorBoards]) {
     const queue = [];
     queue.ready = onReady;

@@ -1,4 +1,5 @@
 import { rng } from './daylight.js?v=1224';
+import { createHoTaiClock } from './hotai-clock.js?v=1228photo';
 
 // Front & rear classroom mottos, corridor honor rolls, pillar plaques, dense Gaokao desk book stacks,
 // hanging desk-side bags, multi-subject matte chalkboards (left & right), and a crisp self-illuminated
@@ -1316,10 +1317,14 @@ function dressRoom(T,r,assets,lite){
 
   const isNorth=r.origin[0]>80;
   const boards = createDynamicBoards(T, !isNorth, r.name);
+  const hotaiClock = createHoTaiClock(T, { width: 0.86, height: 0.54, depth: 0.036, year: 2026, month: 6, day: 8, countdownDays: 0 });
+  hotaiClock.group.position.set(mid, 2.795, D - 0.165);
+  hotaiClock.group.rotation.y = Math.PI;
+  root.add(hotaiClock.group);
 
-  // Front wall (facing -v, rotY = PI).
-  pin(assets.signs[0],mid+1.54,2.795,D-.176,2.53,.32,Math.PI);
-  pin(assets.signs[1],mid-1.54,2.795,D-.176,2.53,.32,Math.PI);
+  // Front wall (facing -v, rotY = PI) — mottos flank the centered HoTai LED calendar cleanly.
+  pin(assets.signs[0],mid+1.72,2.795,D-.176,2.22,.32,Math.PI);
+  pin(assets.signs[1],mid-1.72,2.795,D-.176,2.22,.32,Math.PI);
   pin(assets.poster,mid-3.33,2.16,D-.176,.57,.76,Math.PI);
   // Left & right matte slate chalkboards (hand-drawn chalk problems)
   pin(boards.left.mat, mid+2.035, 1.78, D-.293, 1.44, 1.40, Math.PI);
@@ -1372,10 +1377,11 @@ function dressRoom(T,r,assets,lite){
     shafts.add(beam);
   }
   shafts.visible=false;root.add(shafts);
-  return {root,shafts,boards};
+  return {root,shafts,boards,hotaiClock};
 }
 
 function disposeRoomEntry(entry) {
+  entry.hotaiClock?.dispose?.();
   const seenGeo = new Set();
   const seenMat = new Set();
   entry.root.traverse((node) => {
@@ -1430,12 +1436,13 @@ export function furnish(T,scene,rooms,lite){
       }
       if(groups.has(r)){
         const entry=groups.get(r);
-        const {root,shafts,boards}=entry;
+        const {root,shafts,boards,hotaiClock}=entry;
         if(near){
           entry.lastSeen=now;
           root.visible=true;
           shafts.visible=phase==='dusk';
           boards.sync(clockState,phase);
+          hotaiClock?.sync(clockState,phase);
         }else{
           root.visible=false;
           shafts.visible=false;

@@ -1,4 +1,6 @@
 import * as T from '../three.module.min.js';
+import { createHoTaiClock } from '../hotai-clock.js?v=1228photo';
+import { gameClock } from '../world-time.js?v=1224g';
 
 // Five distinct Henan county high-school (淅川一高) classroom templates sharing the authentic
 // 48-seat desk/stool matrix while differing clearly in:
@@ -652,7 +654,7 @@ export function buildClassroomVariant({ variantIndex = 0, roomTitle = '高三(1)
   addBox(5.48, 1.56, 0.08, 0, 1.74, -halfD + 0.05, 0x3b4444, 0.6);
   addTexPlane(5.32, 1.42, 0, 1.74, -halfD + 0.10, 0, paintBlackboard(spec.subject), 0.14);
 
-  // Front motto banner above blackboard (DISTINCT per variant!)
+  // Front motto banner above blackboard (DISTINCT per variant!) + centered live HoTai LED calendar (Photo 5!)
   const frontRed = idx === 3 || idx === 0;
   addTexPlane(
     5.1,
@@ -663,6 +665,18 @@ export function buildClassroomVariant({ variantIndex = 0, roomTitle = '高三(1)
     0,
     paintBanner(spec.frontMotto, frontRed ? '#a81c1c' : '#254f48', '#ffebad', '#e6c16c'),
   );
+  const hotaiClock = createHoTaiClock(T, {
+    width: 0.84,
+    height: 0.54,
+    depth: 0.036,
+    year: 2026,
+    month: 6,
+    day: 8,
+    countdownDays: 0,
+  });
+  hotaiClock.group.position.set(0, 2.84, -halfD + 0.095);
+  scene.add(hotaiClock.group);
+  hotaiClock.sync(gameClock(), 'day');
 
   // Left & Right blackboard flank boards (DISTINCT content & visual layout per variant!)
   addBox(1.62, 2.02, 0.05, -3.68, 1.74, -halfD + 0.04, 0x5c4632, 0.65);
@@ -906,13 +920,16 @@ export function buildClassroomVariant({ variantIndex = 0, roomTitle = '高三(1)
     altitude,
     title: () => `${roomTitle} · 格局 ${idx + 1}/5`,
     beforeRender(renderer, cam, player, at) {
-      // Gentle exit ring pulse
+      // Gentle exit ring pulse + live HoTai LED calendar ticking with in-game clock
       const t = performance.now() * 0.003;
       exitRingMat.opacity = 0.52 + 0.26 * Math.sin(t);
       const s = 0.96 + 0.05 * Math.sin(t);
       exitRing.scale.set(s, s, 1);
+      const st = gameClock();
+      hotaiClock.sync(st, st.phase);
     },
     dispose() {
+      hotaiClock.dispose();
       for (const d of disposables) d.dispose?.();
     },
   };

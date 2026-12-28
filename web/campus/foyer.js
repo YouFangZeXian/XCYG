@@ -100,7 +100,7 @@ async function start(mode,style,resume,npcTone,chosenClassroomMode){
   const roomMode=chosenClassroomMode==='open'||chosenClassroomMode==='portal'?chosenClassroomMode:getSavedClassroomMode();
   const progress=msg=>{$('loadtext').textContent=$('enterLabel').textContent=msg};
   progress(roomMode==='open'?'正在准备全开放教室与校园资源…':'准备载入校园…');
-  const {build}=await import('./campus.js?v=1225rooms');
+  const {build}=await import('./campus.js?v=1228photo');
   launch??=await build(grade,lighting,progress,roomMode);
   progress('准备进入…');
   await launch(mode,style,resume,npcTone);
