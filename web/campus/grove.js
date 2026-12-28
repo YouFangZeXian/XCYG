@@ -549,6 +549,7 @@ export function grove(scene,nav,day,tier,mats){
 // Memory-compact Uint16 turf raster (~2.2 MB) + GPU-instanced curved wind-swaying grass blades across ALL tiers,
 // including Main Gate tree planters & flowerbeds.
 function meadow(scene,nav,day,tier,ginkgoGroups=[]){
+ if(tier.grass===false)return()=>{};
  const rand=rng(771219),step=.65,W=1185,H=1140,rx=400,rz=330,N=W*H;
  // Bit 15 (0x8000) = isTurf flag; bits 0..14 = highest horizontal surface height in [2.00, 11.50] (~0.3mm precision).
  // Order-independent: paved plazas/roads at >= turf height cleanly suppress grass blades.

@@ -1,4 +1,4 @@
-import {delivery,openParts} from './streaming.js?v=stream2';
+import {delivery,openParts} from './streaming.js?v=1228fast';
 import {decodeMap} from './map-stream.js?v=stream2';
 
 self.onmessage=async({data:{files,lite}})=>{

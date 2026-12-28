@@ -48,6 +48,11 @@
           <button disabled id="privateRoom"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V4h12v16M14 12h1"/></svg>自建房间<small>暂未开放</small></button>
           <p id="worldHint" role="status">起个名字即可和同学一起逛校园，无需密码。进入后同场玩家能看到你的名字、形象和位置。</p>
         </div>
+        <div id="lobbyPerf" class="lobby-perf" role="group" aria-label="下载与画质模式选择">
+          <div class="lobby-perf-head"><span>加载档位</span><small id="lobbyPerfSize">约 17 MB</small></div>
+          <div id="lobbyPerfBtns" class="lobby-perf-btns"></div>
+          <p id="lobbyPerfHint" class="lobby-perf-hint">手机或低配设备推荐「极速轻量」，防卡顿秒进。</p>
+        </div>
         <div class="modeTools"><button id="lobbySettings" data-i="options">设置</button><button data-guide data-i="help">玩法</button><button id="lobbyLandscape" type="button" class="touch-only-tool" title="安卓一键横屏全屏游玩">横屏全屏游玩</button></div>
       </div>
       <div class="sequence">
@@ -280,8 +285,12 @@
     <div id="toast" role="status" hidden></div>
     <div id="loading">
       <div class="loader"></div>
-      <b>放学以后</b><span id="loadtext">正在载入淅川一高…</span><a href="?lite=1">返回流畅模式主菜单</a
-      ><a href="./pixel/">打开像素版</a><a href="https://github.com/YouFangZeXian/XCYG" target="_blank" rel="noopener">开源仓库</a>
+      <b>放学以后</b><span id="loadtext">正在载入淅川一高…</span>
+      <div class="loading-actions">
+        <a href="?q=0">卡顿？切极速轻量模式</a>
+        <a href="./pixel/">打开像素版</a>
+        <a href="https://github.com/YouFangZeXian/XCYG" target="_blank" rel="noopener">开源仓库</a>
+      </div>
     </div>
     <div id="study" hidden>
       <button data-i="prev" id="prevImg" aria-label="上一组"></button

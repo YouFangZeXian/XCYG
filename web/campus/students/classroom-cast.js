@@ -190,7 +190,7 @@ function buildExerciseSpecs(valid, H) {
   return out;
 }
 
-export function school(scene, player, nav, altitude, valid, view, invalidate) {
+export function school(scene, player, nav, altitude, valid, view, invalidate, maxNpc = 60) {
   // Backward-compatible 6-arg call signature if valid is omitted
   if (typeof valid !== 'function') {
     invalidate = view;
@@ -385,11 +385,15 @@ export function school(scene, player, nav, altitude, valid, view, invalidate) {
     // Rig sources serve real peers too; never use an NPC as their template.
     sources.set(clean.who, gl);
     watchGameClock(syncSchedule);
-    const other = clean.who === 'A' ? 'B' : 'A';
-    loadStudent(other).then(source => {
-      sources.set(other, source);
+    if (maxNpc > 8) {
+      const other = clean.who === 'A' ? 'B' : 'A';
+      loadStudent(other).then(source => {
+        sources.set(other, source);
+        rebuildForZone(activity(gameClock()));
+      }).catch(() => console.warn('Optional classmates unavailable'));
+    } else {
       rebuildForZone(activity(gameClock()));
-    }).catch(() => console.warn('Optional classmates unavailable'));
+    }
   }
 
   async function reDress(next) {
@@ -479,7 +483,7 @@ export function school(scene, player, nav, altitude, valid, view, invalidate) {
       }
       bounds.center.copy(at); bounds.center.y += .9;
       bounds.radius = seated ? 1.3 : 1.65;
-      if (hidden || d <= (seated ? .45 : .85) || d >= (seated ? 42 : 72) || !frustum.intersectsSphere(bounds)) {
+      if (hidden || count >= maxNpc || d <= (seated ? .45 : .85) || d >= (seated ? (maxNpc <= 8 ? 24 : 42) : (maxNpc <= 8 ? 36 : 72)) || !frustum.intersectsSphere(bounds)) {
         entry.actor?.root.removeFromParent();
         continue;
       }

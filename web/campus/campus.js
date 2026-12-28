@@ -12,7 +12,7 @@ import {prepare} from './performance.js?v=stream2';
 import {partitionStaticSteps} from './visibility.js?v=stream3';
 import {createWorldStreamer} from './world-stream.js?v=stream3';
 import {account,mapPeople} from './commons.js?v=client1';
-import {school} from './students/classroom-cast.js?v=1225sky';
+import {school} from './students/classroom-cast.js?v=1228fast';
 import {cast,packLook} from './students/rig.js?v=1225sky';
 import {gameClock} from './world-time.js?v=1224g';
 import {crowd} from './peers.js?v=client1';
@@ -23,12 +23,12 @@ import {guidedPath} from './students/guide.js';
 import {mobility,walkSpeed} from './students/mobility.js';
 import {venues} from './students/venues.js?v=entry24';
 import {interior as buildInterior} from './students/interiors.js?v=1225b';
-import {levels} from './quality.js?v=1225fix';
+import {levels} from './quality.js?v=1228fast';
 import {daylight,uniform,weathers} from './daylight.js?v=1224';
 import {curtain,materials,screenCard,syncWeather} from './surface.js?v=real24';
 import {galleryFinish} from './gallery.js?v=class24';
 import {basin} from './water.js?v=1224e';
-import {grove} from './grove.js?v=1225fix';
+import {grove} from './grove.js?v=1228fast';
 import {precipitation} from './weather.js?v=1224';
 import {walking,corridorObstacles} from './ground.js?v=1225fix';
 import {examSign} from './sign.js';
@@ -43,7 +43,7 @@ const isTouchInput=()=>document.body.dataset.inputMode==='touch';
 let dusk=false,play='lobby',look,updatePeers;
 function download(files,lite,progress){
  return new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL('./load-map.js?v=stream2',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./load-map.js?v=1228fast',import.meta.url),{type:'module'});
   worker.onmessage=({data})=>{
    if(data.status){progress(data.status);return}
    worker.terminate();if(data.error)reject(Error(data.error));else resolve(data);
@@ -53,18 +53,18 @@ function download(files,lite,progress){
  });
 }
 export async function build(grade,lighting,progress,classroomMode='portal'){
- const tier=levels[grade],compact=grade<2,lite=grade===0;
+ const tier=levels[grade]||levels[0],compact=grade<3,lite=Boolean(tier.lite),ultraLite=Boolean(tier.ultraLite),hasShadow=tier.shadow>0;
  const files=compact?["model-8edda208913b98f4.bin", "model-4aaac6c82f5bd18a.bin", "model-335a769be59a9b08.bin", "model-f9dbc33519b3b7b7.bin"]:["model-6350ec89b134507c.bin", "model-d645eacba047746a.bin", "model-41261b7ea20b7266.bin", "model-9eaea4a348937f65.bin", "model-69049d25bdc3826e.bin"];
  const [nav,payload]=await Promise.all([
   fetch('./nav.json?v=1222').then(r=>{if(!r.ok)throw Error('导航载入失败');return r.json()}),
   download(files,lite,progress)
  ]);
  const {gltf,arrays,images}=payload;
- const renderer=new T.WebGLRenderer({canvas,antialias:!lite,alpha:false,powerPreference:lite?'default':'high-performance'});
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lite,alpha:false,powerPreference:ultraLite?'low-power':lite?'default':'high-performance'});
  const imageCount=gltf.images.length,uvMeshCount=gltf.meshes.filter(o=>o.primitives[0].attributes.TEXCOORD_0!==undefined).length;
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.12,1350),ortho=new T.OrthographicCamera(-1,1,1,-1,1,2500);
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.12,ultraLite?900:1350),ortho=new T.OrthographicCamera(-1,1,1,-1,1,2500);
  const hemi=new T.HemisphereLight(0xfffdf3,0xc4d3da,1.77),sun=new T.DirectionalLight(0xfff6e9,2.02);
- scene.add(hemi,sun,sun.target);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.setScalar(tier.shadow);sun.shadow.bias=-.00009;sun.shadow.normalBias=.036;
+ scene.add(hemi,sun,sun.target);renderer.shadowMap.enabled=hasShadow;sun.castShadow=hasShadow;if(hasShadow){renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;sun.shadow.mapSize.setScalar(tier.shadow);sun.shadow.bias=-.00009;sun.shadow.normalBias=.036}
  progress('准备建筑、植被与光照…');
  await new Promise(r=>setTimeout(r,0));
  const mats=await materials(gltf,images,tier,nav),meshes=[],signs=[],red=new T.MeshStandardMaterial({name:'侧屏字',flatShading:true,roughness:.39,metalness:.28,color:0xc3392e,emissive:0x490b08,side:T.DoubleSide});
@@ -205,7 +205,7 @@ export async function build(grade,lighting,progress,classroomMode='portal'){
  pickTargets.push(...landmarks.meshes);
  const chase=chaseCamera(clearance,valid,beamAt);
  const playerAltitude=(x,z,ref)=>space?(space.altitude?space.altitude(x,z,ref):0):altitude(x,z,ref);
- const students=school(scene,player,nav,playerAltitude,valid,canvas,()=>{dirty=refresh=true;lastShadow=''});
+ const students=school(scene,player,nav,playerAltitude,valid,canvas,()=>{dirty=refresh=true;lastShadow=''},tier.maxNpc??60);
  let eyeHeight=cast.A.eye,descending=false,stairTilt=0,orbit=0;
  $('returnLobby').onclick=()=>{
    history.replaceState(null,'',location.pathname+location.search);
@@ -716,12 +716,15 @@ export async function build(grade,lighting,progress,classroomMode='portal'){
    if(!obj.visible)continue;for(let i=0;i<centers.length;i++){if(cam.position.distanceTo(centers[i])<9*Math.min(cam.zoom,2))relief.setMatrixAt(near++,transforms[i]);else obj.setMatrixAt(farCount++,transforms[i]);}
    relief.count=near;obj.count=farCount;obj.instanceMatrix.needsUpdate=true;relief.instanceMatrix.needsUpdate=true;
   }
-  const shadowKey=[sx,sz,map,span].join();sun.shadow.intensity=map?0:1;
+  const shadowKey=[sx,sz,map,span].join();
   if(shadowKey!==lastShadow){const direction=rooms.update(interior,canvas.dataset.light,day.solar.value);
-   sun.target.position.set(sx,room?room.height+1.5:9,sz);sun.position.copy(sun.target.position).addScaledVector(direction,226);Object.assign(sun.shadow.camera,{left:-span,right:span,bottom:-span,top:span,near:room?214:.5,far:room?239:480});sun.shadow.camera.updateProjectionMatrix();
-   const texel=span*2/tier.shadow;
-   sun.shadow.bias=room?-.00043:-Math.min(.00105,(dusk?2.72:1.26)*texel/480);
-   sun.shadow.normalBias=room?.009:Math.min(.145,.018+texel*.53);renderer.shadowMap.needsUpdate=true}lastShadow=shadowKey;
+   if(hasShadow){
+    sun.shadow.intensity=map?0:1;
+    sun.target.position.set(sx,room?room.height+1.5:9,sz);sun.position.copy(sun.target.position).addScaledVector(direction,226);Object.assign(sun.shadow.camera,{left:-span,right:span,bottom:-span,top:span,near:room?214:.5,far:room?239:480});sun.shadow.camera.updateProjectionMatrix();
+    const texel=span*2/tier.shadow;
+    sun.shadow.bias=room?-.00043:-Math.min(.00105,(dusk?2.72:1.26)*texel/480);
+    sun.shadow.normalBias=room?.009:Math.min(.145,.018+texel*.53);renderer.shadowMap.needsUpdate=true;
+   }}lastShadow=shadowKey;
   if(plan&&!map&&mode==='fly'){
    const width=2*pos.y*Math.tan(pi/6)*cam.aspect/cam.zoom;
    Object.assign(ortho,{left:-width/2,right:width/2,top:width/(2*cam.aspect),bottom:-width/(2*cam.aspect)});
@@ -863,8 +866,8 @@ export async function build(grade,lighting,progress,classroomMode='portal'){
  if(screen.orientation?.addEventListener)screen.orientation.addEventListener('change',()=>{resize();setTimeout(resize,80);setTimeout(resize,260);setTimeout(resize,560)});
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>resize()).observe(canvas);
  resize();
- // Pre-compile all campus & foliage WebGL shaders while loading overlay is still up to eliminate first-turn hitches.
- if(renderer.compileAsync)await renderer.compileAsync(scene,cam);else renderer.compile(scene,cam);
+ // Pre-compile WebGL shaders on standard/high tiers; skip blocking compile on ultraLite for instant entry.
+ if(!ultraLite){if(renderer.compileAsync)await renderer.compileAsync(scene,cam);else renderer.compile(scene,cam)}
  let before=performance.now();
  async function begin(choice,uniform,resume,npcTone){
   if(play!=='lobby'||!['solo','online'].includes(choice))return;
