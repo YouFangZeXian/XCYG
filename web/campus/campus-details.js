@@ -177,7 +177,8 @@ function buildHigh1OfficeFacades(scene) {
       nz: -0.9977,
       rotY: Math.PI + 0.06745,
       width: 27.1,
-      hasOwnGrille: true, // Mirror the same architectural grille style onto Right U office
+      hasOwnGrille: false, // Photo 9: Right U office is a clean letterless, grille-less grey grid facade!
+      noGrille: true,
     },
   ];
 
@@ -196,40 +197,66 @@ function buildHigh1OfficeFacades(scene) {
     g.position.set(off.midX + off.nx * 0.08, 0, off.midZ + off.nz * 0.08);
     g.rotation.y = off.rotY;
 
-    const sideW = (off.width - grilleW) * 0.5;
-    for (const sx of [-1, 1]) {
-      const cx = sx * (grilleW * 0.5 + sideW * 0.5);
-
-      // 1F Rough-cut grey rusticated granite ashlar block base
-      const baseSlab = new T.Mesh(new T.BoxGeometry(sideW, h1F, 0.14), stoneBaseMat);
-      baseSlab.position.set(cx, yBase + h1F * 0.5, 0.01);
+    if (off.noGrille) {
+      // Photo 9: Continuous clean letterless facade (1F rusticated stone + cream belt + 2F-5F grey grid + 5 uniform window columns)
+      const baseSlab = new T.Mesh(new T.BoxGeometry(off.width, h1F, 0.14), stoneBaseMat);
+      baseSlab.position.set(0, yBase + h1F * 0.5, 0.01);
       baseSlab.castShadow = true;
       baseSlab.receiveShadow = true;
       g.add(baseSlab);
 
-      // 2F-5F Dark-grey gridded stone cladding wall
-      const upperSlab = new T.Mesh(new T.BoxGeometry(sideW, hUpper, 0.10), upperWallMat);
-      upperSlab.position.set(cx, yUpperBot + hUpper * 0.5, -0.01);
+      const upperSlab = new T.Mesh(new T.BoxGeometry(off.width, hUpper, 0.10), upperWallMat);
+      upperSlab.position.set(0, yUpperBot + hUpper * 0.5, -0.01);
       upperSlab.castShadow = true;
       upperSlab.receiveShadow = true;
       g.add(upperSlab);
 
-      // Crisp 3-pane blue-tinted windows: 2 columns per wing × 4 upper floors + 2 windows on 1F
-      const winCols = [
-        sx * (grilleW * 0.5 + sideW * 0.30),
-        sx * (grilleW * 0.5 + sideW * 0.72),
-      ];
-      for (const wx of winCols) {
-        // 1F ground window
-        const w1 = new T.Mesh(new T.PlaneGeometry(2.35, 1.75), winMat);
+      const cols = [-9.6, -4.8, 0, 4.8, 9.6];
+      for (const wx of cols) {
+        const w1 = new T.Mesh(new T.PlaneGeometry(2.45, 1.75), winMat);
         w1.position.set(wx, yBase + 1.88, 0.09);
         g.add(w1);
-        // 2F - 5F upper windows
         for (let fl = 0; fl < 4; fl++) {
           const wy = yUpperBot + 1.78 + fl * 3.45;
-          const wu = new T.Mesh(new T.PlaneGeometry(2.55, 1.88), winMat);
+          const wu = new T.Mesh(new T.PlaneGeometry(2.62, 1.88), winMat);
           wu.position.set(wx, wy, 0.055);
           g.add(wu);
+        }
+      }
+    } else {
+      const sideW = (off.width - grilleW) * 0.5;
+      for (const sx of [-1, 1]) {
+        const cx = sx * (grilleW * 0.5 + sideW * 0.5);
+
+        // 1F Rough-cut grey rusticated granite ashlar block base
+        const baseSlab = new T.Mesh(new T.BoxGeometry(sideW, h1F, 0.14), stoneBaseMat);
+        baseSlab.position.set(cx, yBase + h1F * 0.5, 0.01);
+        baseSlab.castShadow = true;
+        baseSlab.receiveShadow = true;
+        g.add(baseSlab);
+
+        // 2F-5F Dark-grey gridded stone cladding wall
+        const upperSlab = new T.Mesh(new T.BoxGeometry(sideW, hUpper, 0.10), upperWallMat);
+        upperSlab.position.set(cx, yUpperBot + hUpper * 0.5, -0.01);
+        upperSlab.castShadow = true;
+        upperSlab.receiveShadow = true;
+        g.add(upperSlab);
+
+        // Crisp 3-pane blue-tinted windows: 2 columns per wing × 4 upper floors + 2 windows on 1F
+        const winCols = [
+          sx * (grilleW * 0.5 + sideW * 0.30),
+          sx * (grilleW * 0.5 + sideW * 0.72),
+        ];
+        for (const wx of winCols) {
+          const w1 = new T.Mesh(new T.PlaneGeometry(2.35, 1.75), winMat);
+          w1.position.set(wx, yBase + 1.88, 0.09);
+          g.add(w1);
+          for (let fl = 0; fl < 4; fl++) {
+            const wy = yUpperBot + 1.78 + fl * 3.45;
+            const wu = new T.Mesh(new T.PlaneGeometry(2.55, 1.88), winMat);
+            wu.position.set(wx, wy, 0.055);
+            g.add(wu);
+          }
         }
       }
     }
@@ -828,7 +855,353 @@ export function detailsBlocked(x, z, y = 7.0) {
 export function buildCampusPhotoDetails(scene) {
   ROAD_BOXES.length = 0;
   const g1 = buildHigh1OfficeFacades(scene);
+  const g1b = buildHigh1WComplexDetails(scene);
   const g2 = buildGateRetainingRoad(scene);
   const g3 = buildLakesideAndHigh2Rear(scene);
-  return [g1, g2, g3];
+  const g4 = buildMultiFuncPlazaAndBridge(scene);
+  return [g1, g1b, g2, g3, g4];
+}
+
+// ============================================================================
+// 4. HIGH-1 W-SHAPE FULL ARCHITECTURAL DETAILS (Photos 2, 3, 4, 5, 7, 9):
+//    - 3 open-air pass-through skybridges between teaching wings & office buildings
+//    - Courtyard-facing exterior corridor facades on all 3 W-shape teaching wings
+//      (solid[19] South, solid[18] Middle, solid[17] East) with cream floor bands,
+//      grey columns, stainless railings, terracotta vertical trims & hanging red banners
+//    - 2-story Meeting Hall (2F) / Supermarket (1F) projecting into Left U top (solid[22])
+// ============================================================================
+function buildHigh1WComplexDetails(scene) {
+  const root = new T.Group();
+  root.name = 'landmark:high1-w-complex-details';
+
+  const yBase = 8.16;
+  const creamMat = new T.MeshStandardMaterial({ color: 0xddd4c0, roughness: 0.74 });
+  const greyColMat = new T.MeshStandardMaterial({ color: 0x676d73, roughness: 0.76 });
+  const redTrimMat = new T.MeshStandardMaterial({ color: 0x993e36, roughness: 0.62 });
+  const steelMat = new T.MeshStandardMaterial({ color: 0xc2c8ce, roughness: 0.30, metalness: 0.72 });
+  const stonePlinthMat = new T.MeshStandardMaterial({ map: makeAshlarTex('#7c8082', '#575b5d', '#9ea2a4', [12, 1.8]), roughness: 0.88 });
+  const gridWallMat = new T.MeshStandardMaterial({ map: makeGridCladdingTex('#666b70', '#41464b', [8, 3.2]), roughness: 0.74 });
+  const glassCanopyMat = new T.MeshStandardMaterial({ color: 0xb7d2cf, roughness: 0.22, metalness: 0.2, transparent: true, opacity: 0.56, side: T.DoubleSide });
+  const storeGlassMat = new T.MeshStandardMaterial({ color: 0x5c7484, roughness: 0.18, metalness: 0.45 });
+  const lightStripMat = new T.MeshBasicMaterial({ color: 0xfff6dc });
+  const hedgeMat = new T.MeshStandardMaterial({ color: 0x355b2a, roughness: 0.90 });
+
+  // Vertical hanging red banner texture (seen on High-1 Left U & Right U corridors in Photos 2 & 7)
+  const bannerTex = makeCanvasTex(128, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#b42322';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#f2d388';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(6, 6, w - 12, h - 12);
+    ctx.fillStyle = '#fff2c6';
+    ctx.font = '800 44px "PingFang SC", "STSong", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const chars = ['博', '学', '笃', '志', '·', '切', '问', '近', '思'];
+    chars.forEach((ch, idx) => ctx.fillText(ch, w * 0.5, 44 + idx * 52));
+  });
+  const bannerMat = new T.MeshStandardMaterial({ map: bannerTex, roughness: 0.65, side: T.DoubleSide });
+
+  // 4A. THREE OPEN-AIR PASS-THROUGH SKYBRIDGE CORRIDORS (Photo 9: open front-to-back!)
+  // Positioned in the exact nav.json gaps between teaching wings and office blocks.
+  const bridges = [
+    // Right U east gap: solid[20] east (-134.45,-87.05) <-> solid[17] west (-129.62,-78.45)
+    { x: -132.0, z: -83.5, span: 5.2, depth: 6.4, rotY: Math.PI + 0.06 },
+    // Right U west gap: solid[18] east (-168.0,-85.5) <-> solid[20] west (-161.54,-85.22)
+    { x: -164.8, z: -83.2, span: 6.4, depth: 6.4, rotY: Math.PI + 0.06 },
+    // Left U east gap: solid[21] east (-190.29,-90.68) <-> solid[18] west (-183.66,-81.03)
+    { x: -187.0, z: -87.4, span: 6.6, depth: 6.4, rotY: Math.PI + 0.05 },
+  ];
+  for (const br of bridges) {
+    const g = new T.Group();
+    g.position.set(br.x, 0, br.z);
+    g.rotation.y = br.rotY;
+
+    // 1F entrance steps + recessed stainless pass-through barrier + cantilevered glass canopy with tension rods (Photo 9!)
+    const steps = new T.Mesh(new T.BoxGeometry(br.span, 0.36, 1.4), creamMat);
+    steps.position.set(0, yBase + 0.18, br.depth * 0.5 + 0.5);
+    g.add(steps);
+    const canopy = new T.Mesh(new T.BoxGeometry(br.span + 0.6, 0.08, 1.85), glassCanopyMat);
+    canopy.position.set(0, yBase + 3.15, br.depth * 0.5 + 0.85);
+    canopy.rotation.x = 0.06;
+    g.add(canopy);
+    for (const rx of [-br.span * 0.36, br.span * 0.36]) {
+      const rod = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 1.95, 6), steelMat);
+      rod.position.set(rx, yBase + 3.85, br.depth * 0.5 + 0.78);
+      rod.rotation.x = 0.72;
+      g.add(rod);
+    }
+
+    // 2F-5F open-air pass-through floor slabs + front & rear stainless railings + ceiling strip lamps
+    for (let fl = 0; fl < 4; fl++) {
+      const fy = yBase + 3.5 + fl * 3.5; // 11.66, 15.16, 18.66, 22.16
+      const slab = new T.Mesh(new T.BoxGeometry(br.span + 0.2, 0.34, br.depth), creamMat);
+      slab.position.set(0, fy, 0);
+      slab.castShadow = true;
+      slab.receiveShadow = true;
+      g.add(slab);
+      // Warm ceiling strip lamp visible under each skybridge deck (Photo 9!)
+      const lamp = new T.Mesh(new T.BoxGeometry(1.1, 0.04, 0.18), lightStripMat);
+      lamp.position.set(0, fy - 0.19, 0);
+      g.add(lamp);
+      // Front & rear stainless railings leaving center wide open for sky & sunset views!
+      for (const sz of [-br.depth * 0.48, br.depth * 0.48]) {
+        const topRail = new T.Mesh(new T.BoxGeometry(br.span, 0.045, 0.05), steelMat);
+        topRail.position.set(0, fy + 1.15, sz);
+        g.add(topRail);
+        const midRail = new T.Mesh(new T.BoxGeometry(br.span, 0.03, 0.03), steelMat);
+        midRail.position.set(0, fy + 0.62, sz);
+        g.add(midRail);
+        const posts = Math.max(4, Math.round(br.span / 0.48));
+        for (let p = 0; p <= posts; p++) {
+          const px = -br.span * 0.48 + (br.span * 0.96 * p) / posts;
+          const post = new T.Mesh(new T.BoxGeometry(0.024, 1.0, 0.024), steelMat);
+          post.position.set(px, fy + 0.66, sz);
+          g.add(post);
+        }
+      }
+    }
+    // Brick-red top fascia beam capping the open skybridge (Photo 9!)
+    const topBeam = new T.Mesh(new T.BoxGeometry(br.span + 0.3, 0.92, br.depth + 0.12), redTrimMat);
+    topBeam.position.set(0, yBase + 17.15, 0);
+    topBeam.castShadow = true;
+    g.add(topBeam);
+
+    root.add(g);
+  }
+
+  // 4B. COURTYARD-FACING EXTERIOR CORRIDOR FACADES ON ALL 3 W-SHAPE TEACHING WINGS (Photos 2, 3, 5, 7)
+  // Exact courtyard edges verified against nav.json top-down map:
+  const wingFacades = [
+    // Left U west wing (solid[19] South e2, facing east-northeast into Left U)
+    { p0: [-252.14, -128.99], p1: [-226.69, -83.63], out: [0.872, -0.489], banners: [-12, 8] },
+    // Left U east wing (solid[18] Middle e4, facing west into Left U)
+    { p0: [-183.66, -81.03], p1: [-180.08, -113.89], out: [-0.994, -0.108], banners: [0] },
+    // Right U west wing (solid[18] Middle e1, facing east into Right U)
+    { p0: [-164.48, -114.42], p1: [-169.74, -69.31], out: [0.993, 0.116], banners: [-8, 10] },
+    // Right U east wing (solid[17] East e4, facing west into Right U)
+    { p0: [-129.62, -78.45], p1: [-126.10, -109.22], out: [-0.994, -0.114], banners: [2] },
+  ];
+
+  for (const wf of wingFacades) {
+    const dx = wf.p1[0] - wf.p0[0], dz = wf.p1[1] - wf.p0[1];
+    const len = Math.hypot(dx, dz);
+    const mx = (wf.p0[0] + wf.p1[0]) * 0.5 + wf.out[0] * 0.14;
+    const mz = (wf.p0[1] + wf.p1[1]) * 0.5 + wf.out[1] * 0.14;
+    const rotY = Math.atan2(wf.out[0], wf.out[1]);
+
+    const wg = new T.Group();
+    wg.position.set(mx, 0, mz);
+    wg.rotation.y = rotY;
+
+    // 1F rusticated dark-grey stone plinth
+    const base = new T.Mesh(new T.BoxGeometry(len * 0.96, 3.25, 0.16), stonePlinthMat);
+    base.position.set(0, yBase + 1.625, 0);
+    wg.add(base);
+
+    // 2F-5F warm-cream horizontal floor slab bands + stainless corridor railings
+    for (let fl = 0; fl < 4; fl++) {
+      const fy = yBase + 3.45 + fl * 3.5;
+      const band = new T.Mesh(new T.BoxGeometry(len * 0.96, 0.42, 0.22), creamMat);
+      band.position.set(0, fy, 0.04);
+      wg.add(band);
+      const rail = new T.Mesh(new T.BoxGeometry(len * 0.94, 0.05, 0.05), steelMat);
+      rail.position.set(0, fy + 1.15, 0.12);
+      wg.add(rail);
+    }
+
+    // Dark-grey structural piers every ~4.6m + terracotta red accent pilasters at bays (Photos 2, 3, 5!)
+    const bays = Math.max(4, Math.floor(len / 4.6));
+    for (let b = 0; b <= bays; b++) {
+      const px = -len * 0.46 + (len * 0.92 * b) / bays;
+      const isRedAccent = b === 0 || b === bays || b === Math.floor(bays / 2);
+      const pier = new T.Mesh(new T.BoxGeometry(isRedAccent ? 0.58 : 0.44, 14.2, 0.24), isRedAccent ? redTrimMat : greyColMat);
+      pier.position.set(px, yBase + 3.45 + 7.1, 0.05);
+      wg.add(pier);
+    }
+
+    // Brick-red overhanging roof eave cornice along top of corridor wing
+    const eave = new T.Mesh(new T.BoxGeometry(len * 0.98, 0.62, 0.95), redTrimMat);
+    eave.position.set(0, yBase + 17.55, 0.34);
+    eave.castShadow = true;
+    wg.add(eave);
+
+    // Hanging vertical crimson banners (Photos 2 & 7!)
+    for (const bx of wf.banners) {
+      const bMesh = new T.Mesh(new T.PlaneGeometry(0.95, 5.4), bannerMat);
+      bMesh.position.set(bx, yBase + 11.2, 0.24);
+      wg.add(bMesh);
+    }
+
+    root.add(wg);
+  }
+
+  // 4C. HIGH-1 LEFT U 2-STORY MEETING HALL (2F) / SUPERMARKET (1F) (solid[22], Photos 2, 4, 7!)
+  // Projects into the top-middle of Left U; main courtyard facade e0 len=29.86m, east flank e3 len=20.63m
+  const meetFaces = [
+    { p0: [-199.34, -150.39], p1: [-225.38, -135.78], out: [0.489, 0.872], hasSlogan: true },
+    { p0: [-209.44, -168.38], p1: [-199.34, -150.39], out: [0.872, -0.489], hasSlogan: false },
+  ];
+  const sloganTex = makeCanvasTex(1024, 128, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#3ca65c';
+    ctx.font = '800 42px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('各位教职员工：', 24, h * 0.5);
+    ctx.fillStyle = '#c83430';
+    ctx.fillText('以我们的树德树人 · 呵护好每一位成长的学子', 316, h * 0.5);
+  });
+  const sloganMat = new T.MeshBasicMaterial({ map: sloganTex, transparent: true });
+
+  for (const mf of meetFaces) {
+    const dx = mf.p1[0] - mf.p0[0], dz = mf.p1[1] - mf.p0[1];
+    const len = Math.hypot(dx, dz);
+    const mx = (mf.p0[0] + mf.p1[0]) * 0.5 + mf.out[0] * 0.14;
+    const mz = (mf.p0[1] + mf.p1[1]) * 0.5 + mf.out[1] * 0.14;
+    const rotY = Math.atan2(mf.out[0], mf.out[1]);
+
+    const mg = new T.Group();
+    mg.position.set(mx, 0, mz);
+    mg.rotation.y = rotY;
+
+    // 1F Supermarket glazed storefront + stone piers + low green hedge border (Photos 2 & 7!)
+    const f1Wall = new T.Mesh(new T.BoxGeometry(len * 0.96, 3.35, 0.16), greyColMat);
+    f1Wall.position.set(0, yBase + 1.675, 0);
+    mg.add(f1Wall);
+    const storeWin = new T.Mesh(new T.PlaneGeometry(len * 0.78, 2.35), storeGlassMat);
+    storeWin.position.set(0, yBase + 1.65, 0.10);
+    mg.add(storeWin);
+    const hedge = new T.Mesh(new T.BoxGeometry(len * 0.86, 0.58, 0.72), hedgeMat);
+    hedge.position.set(0, yBase + 0.29, 0.56);
+    mg.add(hedge);
+
+    // Cream horizontal cornice belt between 1F supermarket and 2F meeting hall
+    const belt = new T.Mesh(new T.BoxGeometry(len + 0.3, 0.44, 0.46), creamMat);
+    belt.position.set(0, yBase + 3.55, 0.16);
+    belt.castShadow = true;
+    mg.add(belt);
+
+    // 2F Meeting Hall dark-grey gridded cladding wall + wide brick-red overhanging eaves roof
+    const f2Wall = new T.Mesh(new T.BoxGeometry(len * 0.96, 3.65, 0.16), gridWallMat);
+    f2Wall.position.set(0, yBase + 5.55, 0);
+    mg.add(f2Wall);
+    const roofEave = new T.Mesh(new T.BoxGeometry(len + 0.9, 0.58, 1.45), redTrimMat);
+    roofEave.position.set(0, yBase + 7.55, 0.52);
+    roofEave.castShadow = true;
+    mg.add(roofEave);
+
+    // Iconic red/green slogan mounted on 2F meeting hall facade + roof parapet rail (Photos 2, 4, 7)
+    if (mf.hasSlogan) {
+      const slogan = new T.Mesh(new T.PlaneGeometry(16.5, 1.55), sloganMat);
+      slogan.position.set(-1.5, yBase + 4.85, 0.14);
+      mg.add(slogan);
+      // 2F roof terrace safety rail (visible from 4F sunset view in Photo 4!)
+      const roofRail = new T.Mesh(new T.BoxGeometry(len * 0.9, 0.05, 0.05), steelMat);
+      roofRail.position.set(0, yBase + 8.55, 0.08);
+      mg.add(roofRail);
+    }
+
+    root.add(mg);
+  }
+
+  // Left U Courtyard central square clipped hedge planter (Photo 2 center!)
+  const courtPlanter = new T.Mesh(new T.BoxGeometry(10.5, 0.58, 4.6), hedgeMat);
+  courtPlanter.position.set(-209.5, yBase + 0.29, -110.5);
+  courtPlanter.rotation.y = 0.05;
+  courtPlanter.castShadow = true;
+  root.add(courtPlanter);
+  const courtCurb = new T.Mesh(new T.BoxGeometry(11.1, 0.26, 5.2), creamMat);
+  courtCurb.position.set(-209.5, yBase + 0.13, -110.5);
+  courtCurb.rotation.y = 0.05;
+  root.add(courtCurb);
+
+  scene.add(root);
+  return root;
+}
+
+// ============================================================================
+// 5. PHOTO 13: MULTI-FUNCTION BUILDING PLAZA RAISED 3D PLANTERS & GLASS
+//    SKYBRIDGE X-TRUSS STRUCTURE (viewed from High-2 looking toward Multi-Function)
+// ============================================================================
+function buildMultiFuncPlazaAndBridge(scene) {
+  const root = new T.Group();
+  root.name = 'landmark:multifunc-plaza-planters-and-bridge';
+
+  const yPlaza = 6.71;
+  const curbMat = new T.MeshStandardMaterial({ color: 0xbcb9b0, roughness: 0.80 });
+  const hedgeDarkMat = new T.MeshStandardMaterial({ color: 0x355c28, roughness: 0.90 });
+  const hedgeLightMat = new T.MeshStandardMaterial({ color: 0x4b7734, roughness: 0.86 });
+  const trussMat = new T.MeshStandardMaterial({ color: 0x2c333b, roughness: 0.45, metalness: 0.65 });
+  const ventGlassMat = new T.MeshStandardMaterial({ color: 0xa6c4d4, roughness: 0.18, metalness: 0.3, transparent: true, opacity: 0.52 });
+
+  // Photo 13: Long raised stone-curbed 3D shrub/turf planter beds (NOT flat painted grass!)
+  // Covers all 8 central plaza islands (solid[28..35]) + 6 flanking plaza raised green strips
+  const planters = [
+    // 8 main walkway islands (exact solid[28..35] centers)
+    [129.5, 327.0, 2.4, 5.8], [129.5, 319.6, 2.4, 5.8], [129.5, 305.7, 2.4, 5.8], [129.5, 298.25, 2.4, 5.8],
+    [142.3, 327.0, 2.4, 5.8], [142.3, 319.6, 2.4, 5.8], [142.3, 305.7, 2.4, 5.8], [142.3, 298.25, 2.4, 5.8],
+    // Flanking geometric raised shrub strips seen across the stone plaza in Photo 13
+    [119.5, 323.0, 2.6, 8.2], [119.5, 307.5, 2.6, 8.2], [111.0, 316.0, 2.6, 9.0],
+    [152.5, 323.0, 2.6, 8.2], [152.5, 307.5, 2.6, 8.2], [161.0, 316.0, 2.6, 9.0],
+  ];
+
+  for (const [px, pz, pw, pd] of planters) {
+    // Raised granite planter curb (0.34m above stone plaza)
+    const curb = new T.Mesh(new T.BoxGeometry(pw + 0.24, 0.34, pd + 0.24), curbMat);
+    curb.position.set(px, yPlaza + 0.17, pz);
+    curb.castShadow = true;
+    curb.receiveShadow = true;
+    root.add(curb);
+    // Raised sculpted 3D lush shrub/turf mound rising cleanly above curb (total height ~0.72m!)
+    const mound = new T.Mesh(new T.BoxGeometry(pw - 0.08, 0.42, pd - 0.08), hedgeDarkMat);
+    mound.position.set(px, yPlaza + 0.48, pz);
+    mound.castShadow = true;
+    mound.receiveShadow = true;
+    root.add(mound);
+    const crown = new T.Mesh(new T.BoxGeometry(pw - 0.34, 0.18, pd - 0.34), hedgeLightMat);
+    crown.position.set(px, yPlaza + 0.72, pz);
+    root.add(crown);
+  }
+
+  // Photo 13: Double-deck Glass Skybridge internal dark-steel X-truss bracing (x = 115.4 .. 156.4, z = 283.0 / 292.6)
+  const bx0 = 115.6, bx1 = 156.2, bayCount = 10, bayW = (bx1 - bx0) / bayCount;
+  const byBot = 14.8, byMid = 18.4, byTop = 22.0;
+  for (const bz of [282.85, 292.75]) {
+    // Horizontal steel chords
+    for (const cy of [byBot, byMid, byTop]) {
+      const chord = new T.Mesh(new T.BoxGeometry(bx1 - bx0, 0.22, 0.18), trussMat);
+      chord.position.set((bx0 + bx1) * 0.5, cy, bz);
+      root.add(chord);
+    }
+    // Vertical posts + X diagonal steel truss struts across both glass skybridge decks
+    for (let i = 0; i <= bayCount; i++) {
+      const x = bx0 + i * bayW;
+      const post = new T.Mesh(new T.BoxGeometry(0.18, byTop - byBot, 0.18), trussMat);
+      post.position.set(x, (byBot + byTop) * 0.5, bz);
+      root.add(post);
+      if (i < bayCount) {
+        const cx = x + bayW * 0.5;
+        for (const [ya, yb] of [[byBot, byMid], [byMid, byTop]]) {
+          const h = yb - ya;
+          const diagLen = Math.hypot(bayW, h);
+          const ang = Math.atan2(h, bayW);
+          for (const sgn of [-1, 1]) {
+            const strut = new T.Mesh(new T.BoxGeometry(diagLen, 0.12, 0.12), trussMat);
+            strut.position.set(cx, (ya + yb) * 0.5, bz);
+            strut.rotation.z = sgn * ang;
+            root.add(strut);
+          }
+        }
+        // Tilted openable awning vent pane along upper deck (Photo 13!)
+        const vent = new T.Mesh(new T.PlaneGeometry(1.15, 0.55), ventGlassMat);
+        vent.position.set(cx, byMid + 0.55, bz + (bz > 287 ? 0.14 : -0.14));
+        vent.rotation.x = bz > 287 ? -0.35 : 0.35;
+        root.add(vent);
+      }
+    }
+  }
+
+  scene.add(root);
+  return root;
 }

@@ -631,7 +631,7 @@ export function buildClassroomVariant({ variantIndex = 0, roomTitle = '高三(1)
   exitRing.position.set(halfW - 0.78, 0.018, 4.1);
   scene.add(exitRing);
 
-  // Ceiling fluorescent light tubes (3 x 3)
+  // Ceiling fluorescent light tubes (3 x 3) + 2 authentic white 4-blade ceiling fans (Photos 8, 10, 12)
   for (const lx of [-2.8, 0, 2.8]) {
     for (const lz of [-3.2, 0, 3.2]) {
       addBox(0.16, 0.06, 1.24, lx, H - 0.05, lz, 0x6f777a, 0.5, 0.3);
@@ -643,6 +643,32 @@ export function buildClassroomVariant({ variantIndex = 0, roomTitle = '高三(1)
       scene.add(tube);
     }
   }
+  const fanMat = stdMat(0xebede9, 0.45, 0.22);
+  for (const fx of [-1.85, 1.85]) {
+    const stem = new T.Mesh(track(new T.CylinderGeometry(0.022, 0.022, 0.34, 8)), fanMat);
+    stem.position.set(fx, H - 0.17, -0.35);
+    scene.add(stem);
+    const hub = new T.Mesh(track(new T.CylinderGeometry(0.11, 0.11, 0.07, 12)), fanMat);
+    hub.position.set(fx, H - 0.35, -0.35);
+    scene.add(hub);
+    for (let b = 0; b < 4; b++) {
+      const ang = (b * Math.PI) / 2 + 0.35;
+      const blade = new T.Mesh(track(new T.BoxGeometry(0.54, 0.014, 0.11)), fanMat);
+      blade.position.set(fx + Math.cos(ang) * 0.34, H - 0.35, -0.35 + Math.sin(ang) * 0.34);
+      blade.rotation.y = -ang;
+      scene.add(blade);
+    }
+  }
+  // Photo 13: Vertical steel safety-wire window mesh + stacked window-sill books & small desk globe
+  for (let wz = -halfD + 0.45; wz <= halfD - 0.45; wz += 0.28) {
+    addBox(0.008, 1.72, 0.008, -halfW + 0.02, 1.82, wz, 0x7b838a, 0.4, 0.6);
+  }
+  for (let k = 0; k < 10; k++) {
+    addBox(0.20, 0.09 + (k % 3) * 0.04, 0.28, -halfW + 0.10, 1.03 + (k % 3) * 0.02, -3.5 + k * 0.72, [0x4c6e8c, 0xd8a356, 0x708f78, 0xb24a3c][k % 4], 0.8);
+  }
+  const globe = new T.Mesh(track(new T.SphereGeometry(0.10, 14, 12)), stdMat(0x2d86c4, 0.42));
+  globe.position.set(-halfW + 0.12, 1.12, -0.65);
+  scene.add(globe);
 
   // 3. Raised concrete podium (dais), teacher oak lectern, blackboard + HD electronic whiteboard
   addBox(5.6, 0.18, 1.48, 0, 0.09, -halfD + 0.74, 0xbfbeb6, 0.74);
@@ -779,6 +805,100 @@ export function buildClassroomVariant({ variantIndex = 0, roomTitle = '高三(1)
     bookMatrices.forEach((m, i) => { books.setMatrixAt(i, m); books.setColorAt(i, bookColors[i]); });
     scene.add(books);
   }
+
+  // Photos 6, 8, 10, 12: Cluttered exam papers, soft-pack tissue boxes, pen cups, stool cushions & stray floor sheets (NO water cups!)
+  const paperGeo = track(new T.BoxGeometry(0.29, 0.004, 0.21));
+  const tissueGeo = track(new T.BoxGeometry(0.15, 0.055, 0.095));
+  const cushionGeo = track(new T.BoxGeometry(0.32, 0.022, 0.23));
+  const paperMats = [], tissueMats = [], cushionMats = [];
+  const tissueColors = [0x63b55a, 0x4e99d4, 0xe8d9b8];
+  deskCoords.forEach(([x, z], i) => {
+    // Open exam sheet / worksheet on most desks
+    if ((i + idx) % 5 !== 0) {
+      dummy.position.set(x + ((i % 3) - 1) * 0.05, 0.761, z + 0.04);
+      dummy.rotation.set(0, ((i * 7 + idx) % 7 - 3) * 0.08, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      paperMats.push(dummy.matrix.clone());
+    }
+    // Soft-pack tissue box on ~25% of desks
+    if ((i * 3 + idx) % 4 === 0) {
+      dummy.position.set(x - 0.19, 0.785, z + 0.09);
+      dummy.rotation.set(0, ((i % 5) - 2) * 0.14, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      tissueMats.push([dummy.matrix.clone(), tissueColors[(i + idx) % tissueColors.length]]);
+    }
+    // Grey fabric cushion on ~33% of stools
+    if ((i + idx) % 3 === 0) {
+      dummy.position.set(x, 0.438, z + 0.44);
+      dummy.rotation.set(0, ((i % 3) - 1) * 0.06, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      cushionMats.push(dummy.matrix.clone());
+    }
+  });
+  if (paperMats.length) {
+    const pm = new T.InstancedMesh(paperGeo, stdMat(0xfaf7ee, 0.90), paperMats.length);
+    paperMats.forEach((m, i) => pm.setMatrixAt(i, m));
+    scene.add(pm);
+  }
+  if (tissueMats.length) {
+    const tm = new T.InstancedMesh(tissueGeo, track(new T.MeshStandardMaterial({ roughness: 0.72 })), tissueMats.length);
+    tissueMats.forEach(([m, col], i) => { tm.setMatrixAt(i, m); tm.setColorAt(i, new T.Color(col)); });
+    scene.add(tm);
+  }
+  if (cushionMats.length) {
+    const cm = new T.InstancedMesh(cushionGeo, stdMat(0x6c737c, 0.88), cushionMats.length);
+    cushionMats.forEach((m, i) => cm.setMatrixAt(i, m));
+    scene.add(cm);
+  }
+
+  // Photo 6 & 11: Rear-wall pinned white exam/notice sheets, China map, row of 7 blue water jugs, stainless electric boiler & cylindrical tower AC!
+  const mapTex = track(makeCanvasTex(384, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#f4efe2'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#9aa8b2'; ctx.lineWidth = 5; ctx.strokeRect(6, 6, w - 12, h - 12);
+    ctx.fillStyle = '#e8c4b4';
+    ctx.beginPath(); ctx.ellipse(w * 0.52, h * 0.52, w * 0.32, h * 0.28, -0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5c4b44'; ctx.font = '700 22px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('中 国 地 图', w * 0.5, 34);
+  }));
+  addTexPlane(1.18, 0.80, 3.05, 2.52, halfD - 0.055, Math.PI, mapTex);
+  for (let s = 0; s < 6; s++) {
+    addBox(0.26, 0.34, 0.008, -1.35 + s * 0.54, 1.98, halfD - 0.09, 0xf7f5ef, 0.9);
+  }
+  // Row of 7 wrapped 18.9L blue purified water jugs + stainless electric boiler near back door (+X rear corner, Photo 11!)
+  const jugMat = track(new T.MeshStandardMaterial({ color: 0x5baad6, transparent: true, opacity: 0.78, roughness: 0.18 }));
+  const capMat = stdMat(0x2b6ba8, 0.45);
+  const boilerMat = stdMat(0xd2d7dc, 0.24, 0.78);
+  const jugGeo = track(new T.CylinderGeometry(0.135, 0.135, 0.42, 12));
+  const neckGeo = track(new T.CylinderGeometry(0.042, 0.068, 0.08, 10));
+  for (let j = 0; j < 7; j++) {
+    const jx = 0.25 + j * 0.34;
+    const jug = new T.Mesh(jugGeo, jugMat);
+    jug.position.set(jx, 0.21, halfD - 0.28);
+    scene.add(jug);
+    const neck = new T.Mesh(neckGeo, capMat);
+    neck.position.set(jx, 0.45, halfD - 0.28);
+    scene.add(neck);
+  }
+  // Stainless steel electric hot-water boiler on table right beside back door
+  addBox(0.42, 0.68, 0.42, halfW - 0.32, 0.34, halfD - 0.98, 0xc99652, 0.68);
+  const boiler = new T.Mesh(track(new T.CylinderGeometry(0.16, 0.16, 0.54, 16)), boilerMat);
+  boiler.position.set(halfW - 0.32, 0.95, halfD - 0.98);
+  scene.add(boiler);
+  // White cylindrical tower AC unit in variants 1, 3, 4 (Photo 11) vs classic square cabinet AC in variants 0, 2!
+  const acX = -halfW + 0.44, acZ = halfD - 0.42;
+  if (idx === 1 || idx === 3 || idx === 4) {
+    const cyl = new T.Mesh(track(new T.CylinderGeometry(0.19, 0.20, 1.78, 18)), stdMat(0xf0f1ee, 0.42, 0.12));
+    cyl.position.set(acX, 0.89, acZ);
+    scene.add(cyl);
+    addBox(0.12, 0.88, 0.04, acX, 1.18, acZ - 0.19, 0x353a40, 0.5);
+  } else {
+    addBox(0.50, 1.74, 0.32, acX, 0.87, acZ, 0xf0f1ee, 0.45);
+    addBox(0.42, 0.36, 0.03, acX, 1.44, acZ - 0.165, 0x353a40, 0.5);
+  }
+  obstacles.push([acX - 0.32, acX + 0.32, acZ - 0.32, acZ + 0.32]);
 
   // 5. VARIANT-SPECIFIC INTERIOR PROPS & POSITIONS (摆放的位置和内容各不相同)
   const p = spec.props;

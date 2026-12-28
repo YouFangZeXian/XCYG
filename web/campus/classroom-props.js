@@ -1237,7 +1237,7 @@ function dressRoom(T,r,assets,lite){
   root.name='书香 · '+r.name;
   root.position.set(r.origin[0],r.height,r.origin[1]);root.rotation.y=Math.atan2(r.forward[0],r.forward[1]);
   const random=rng(r.desks*31+7),pick=a=>a[Math.floor(random()*a.length)];
-  const boxes=[],bottles=[],pages=[],dummy=new T.Object3D();
+  const boxes=[],pages=[],dummy=new T.Object3D();
   function box(u,v,base,w,d,h,color,yaw=0){boxes.push([u,base+h/2,v,w,h,d,color,yaw])}
   function stack(u,v,base,n,scale=1,maxH=9){
     const start=base;
@@ -1250,11 +1250,6 @@ function dressRoom(T,r,assets,lite){
     }
     return base;
   }
-  function bottle(u,v,base){
-    const h=.16+random()*.06;
-    bottles.push([u,base+h/2,v,.064,h,.064,pick([0xd2e3dd,0xfaf7f2,0x50687d,0xabc6d4,0xc8836b]),0],
-      [u,base+h+.014,v,.060,.028,.060,0x434956,0]);
-  }
   for(const [u,v,aisleSide] of desks(r)){
     const side=random()<.5?1:-1;
     stack(u-.155,v-.024,.50,lite?5:8+Math.floor(random()*4),.94,.225);
@@ -1264,19 +1259,41 @@ function dressRoom(T,r,assets,lite){
     if(random()<.62){
       stack(u-.215*side,v+.055,.779,2+Math.floor(random()*(lite?3:6)),.95,.22);
     }
-    const x=u-side*.06,z=v-.035;
-    if(random()<.78){
-      const rot=(random()-.5)*.18;
-      box(x,z,.779,.345,.244,.013,pick(papers),rot);
-      pages.push([x,.793,z,.346,1,.244,0xffffff,rot]);
-      if(random()<.55)box(x+.038,z-.034,.803,.009,.146,.009,pick([0x253954,0x962924,0x282835]),rot+.55);
+    // Photo 6/8/10/12: NO water cups on desks! Instead add cluttered exam papers, tissue packs, pen cups & cushions.
+    const x=u-side*.05,z=v-.032;
+    if(random()<.86){
+      const rot=(random()-.5)*.26;
+      box(x,z,.779,.36,.26,.009,pick(papers),rot);
+      pages.push([x,.791,z,.362,1,.262,0xffffff,rot]);
+      // Second overlapping exam sheet / worksheet
+      if(random()<.64){
+        const r2=rot+(random()-.5)*.45;
+        pages.push([x+(random()-.5)*.11,.795,z+(random()-.5)*.07,.28,1,.21,0xfaf6ec,r2]);
+      }
+      if(random()<.55)box(x+.042,z-.036,.799,.009,.146,.009,pick([0x253954,0x962924,0x282835]),rot+.55);
     }else stack(x,z,.779,2+Math.floor(random()*3),.96,.12);
-    if(random()<.34)bottle(u-side*.308,v+.11,.779);
-    else if(!lite&&random()<.58)box(u-side*.295,v-.01,.779,.055,.195,.038,pick(covers),.035);
+    // Soft-pack tissue box (green / blue pack) or compact pen holder instead of water cup
+    if(random()<.26){
+      box(u-side*.24,v-.07,.779,.16,.095,.058,pick([0x63b55a,0x4e99d4,0xe8d9b8]),(random()-.5)*.35);
+    }else if(!lite&&random()<.42){
+      box(u-side*.295,v-.01,.779,.068,.068,.095,pick([0x4d5966,0x7d8c99,0x3c5d78]),.08);
+    }
+    // Desk-corner pink/white name sticker
+    if(random()<.55){
+      box(u+.26*side,v-.17,.780,.072,.042,.002,pick([0xf4a8bc,0xf6f3ea]),0);
+    }
+    // Grey fabric cushion on some student stools
+    if(random()<.30){
+      box(u,v-.465,.428,.33,.24,.024,pick([0x6d747c,0x58626e,0x828890]),(random()-.5)*.12);
+    }
+    // Occasional stray white sheet on floor
+    if(random()<.08){
+      pages.push([u+(random()-.5)*.35,.008,v-.32,.21,1,.15,0xf7f4eb,random()*3.14]);
+    }
     if(!lite&&random()<.38)stack(u+side*.19,v-.01,.005,6+Math.floor(random()*8),1.0,.32);
-    if(aisleSide!==0&&random()<.32){
+    if(aisleSide!==0&&random()<.38){
       const hx=u+aisleSide*.392,hz=v-.05;
-      box(hx,hz,.36,.075,.22,.24,pick([0x1d2129,0x263142,0x3a3d42,0x584a40]),.04*aisleSide);
+      box(hx,hz,.36,.075,.22,.24,pick([0x1d2129,0x263142,0x3a3d42,0xc7892e,0x584a40]),.04*aisleSide);
       box(hx,hz,.59,.014,.09,.065,0x282d36,0);
     }
   }
@@ -1286,11 +1303,11 @@ function dressRoom(T,r,assets,lite){
     for(let i=0;i<9;i++)box(r.width-.19,v+1.06+i*.028,.93,.207,.025,.23+random()*.064,pick(covers));
   }
   const deskV=D-r.lecternDepth;
-  stack(mid-.64,deskV,1.021,6);stack(mid+.57,deskV+.025,1.021,8);bottle(mid+.32,deskV-.08,1.021);
+  stack(mid-.64,deskV,1.021,6);stack(mid+.57,deskV+.025,1.021,8);
   box(mid-.08,deskV+.03,1.021,.404,.276,.023,0xe6e0cd);
   pages.push([mid-.08,1.045,deskV+.03,.404,1,.276,0xffffff,0]);
   const cabU=mid+wide*.33;
-  stack(cabU-.24,.42,.954,6);stack(cabU+.20,.42,.954,5);bottle(cabU,.36,.954);
+  stack(cabU-.24,.42,.954,6);stack(cabU+.20,.42,.954,5);
 
   const paint=new T.MeshStandardMaterial({roughness:.84});
   function batch(list,geo,material,shadows){
@@ -1304,7 +1321,6 @@ function dressRoom(T,r,assets,lite){
     mesh.computeBoundingSphere();root.add(mesh);
   }
   batch(boxes,new T.BoxGeometry(),paint,!lite);
-  batch(bottles,new T.CylinderGeometry(.5,.5,1,10),paint,!lite);
   const spread=new T.PlaneGeometry(1,1,12,1).rotateX(-Math.PI/2).rotateY(Math.PI);
   const attr=spread.attributes.position;
   for(let i=0;i<attr.count;i++)attr.setY(i,.010*Math.abs(Math.sin(attr.getX(i)*2*Math.PI)));
@@ -1341,6 +1357,47 @@ function dressRoom(T,r,assets,lite){
   pin(assets.pkPoster,mid-wide*.34,2.40,.176,.88,.72,0);
   pin(assets.coreValues,mid-wide*.38,1.76,.176,.96,.58,0);
   pin(assets.rulesBoard,mid+wide*.29,2.14,.176,1.85,.92,0);
+
+  // Photos 6, 8, 10, 11: Real classroom ceiling fans (2 white 4-blade fans), back-door row of 7 blue water jugs,
+  // stainless steel electric water boiler + compact dispenser, and cylindrical tower AC in south/corner room!
+  const fanMat=new T.MeshStandardMaterial({color:0xebede9,roughness:.45,metalness:.22});
+  for(const fu of [mid-1.75,mid+1.75]){
+    const fan=new T.Group();fan.position.set(fu,3.18,D*.46);
+    const stem=new T.Mesh(new T.CylinderGeometry(.022,.022,.36,8),fanMat);stem.position.y=.18;fan.add(stem);
+    const hub=new T.Mesh(new T.CylinderGeometry(.11,.11,.07,12),fanMat);fan.add(hub);
+    for(let b=0;b<4;b++){
+      const blade=new T.Mesh(new T.BoxGeometry(.54,.014,.11),fanMat);
+      const ang=(b*Math.PI)/2+.35;
+      blade.position.set(Math.cos(ang)*.34,0,Math.sin(ang)*.34);
+      blade.rotation.y=-ang;fan.add(blade);
+    }
+    root.add(fan);
+  }
+  // Row of 7 wrapped 18.9L blue purified water jugs + stainless electric boiler along rear wall (Photo 11!)
+  const jugMat=new T.MeshStandardMaterial({color:0x5baad6,transparent:true,opacity:.78,roughness:.18,metalness:.06});
+  const capMat=new T.MeshStandardMaterial({color:0x2b6ba8,roughness:.45});
+  const boilerMat=new T.MeshStandardMaterial({color:0xd2d7dc,roughness:.24,metalness:.78});
+  const jugGeo=new T.CylinderGeometry(.135,.135,.42,12);
+  const neckGeo=new T.CylinderGeometry(.042,.068,.08,10);
+  for(let j=0;j<6;j++){
+    const ju=r.wall+.62+j*.33;
+    const jug=new T.Mesh(jugGeo,jugMat);jug.position.set(ju,.21,.34);root.add(jug);
+    const neck=new T.Mesh(neckGeo,capMat);neck.position.set(ju,.45,.34);root.add(neck);
+  }
+  // Compact white tabletop dispenser + stainless electric water boiler beside back door
+  const dispStand=new T.Mesh(new T.BoxGeometry(.34,.68,.34),fanMat);dispStand.position.set(r.wall+.28,.34,.36);root.add(dispStand);
+  const topJug=new T.Mesh(jugGeo,jugMat);topJug.position.set(r.wall+.28,.90,.36);root.add(topJug);
+  const boiler=new T.Mesh(new T.CylinderGeometry(.16,.16,.54,16),boilerMat);boiler.position.set(r.wall+.28,.96,.82);root.add(boiler);
+  const boilerTable=new T.Mesh(new T.BoxGeometry(.42,.68,.42),new T.MeshStandardMaterial({color:0xc99652,roughness:.68}));
+  boilerTable.position.set(r.wall+.28,.34,.82);root.add(boilerTable);
+
+  // Cylindrical white tower AC unit in the rear-window corner of South/Corner classroom (Photo 11!)
+  if(!isNorth||r.corner){
+    const acCyl=new T.Mesh(new T.CylinderGeometry(.19,.20,1.76,18),fanMat);
+    acCyl.position.set(r.width-.38,.88,.38);root.add(acCyl);
+    const acVent=new T.Mesh(new T.BoxGeometry(.12,.88,.04),new T.MeshStandardMaterial({color:0x363b42,roughness:.5}));
+    acVent.position.set(r.width-.38,1.18,.57);root.add(acVent);
+  }
 
   // Corridor exterior wall of this classroom (facing -u into corridor, rotY = -PI/2)
   const exLen=D-2*(1.015+.575)-.34;
