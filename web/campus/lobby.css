@@ -1,0 +1,109 @@
+body[data-play=lobby] > :is(#hud,#tools,#flight,#stick,#moves,#speed,footer,#study,#toast,#labelLayer),
+body[data-play=lobby] #lightPanel > :is(.utilities,section:has(#returnLobby),#playTips,#moreReport),
+body:not([data-play=online]) :is(.worldOnly,#lightPanel [data-account],#roomSettings){display:none!important}
+body[data-play=lobby]::before,body[data-play=lobby]::after{display:none}
+body[data-play=lobby] #view{pointer-events:none}
+#lobby{position:fixed;inset:0;z-index:4;--gold:#ffdda0;--gutter:max(6.3vw,var(--left));color:#fffdf6;text-shadow:0 2px 13px #0d1a2b60;isolation:isolate}
+#lobby .lobby-shade{position:absolute;inset:0;background:linear-gradient(0deg,#08162999,transparent 28%,transparent 78%,#06162966),linear-gradient(90deg,#05142972,transparent 46%,#081b30a6 74%,#061526eb);z-index:-1}
+#portalBack{position:absolute;left:var(--gutter);top:max(5vh,var(--top));display:flex;align-items:center;gap:12px;min-height:44px;letter-spacing:.1em}
+#portalBack:hover,#lobby .modeTools button:hover{color:var(--gold)}
+#lobby .masthead{position:absolute;left:var(--gutter);bottom:24%;pointer-events:none}
+#lobby .masthead div{display:flex;align-items:center;gap:15px;letter-spacing:.31em;font-size:clamp(14px,1.25vw,21px)}
+#lobby .masthead span{font:500 12px var(--yf-sans);letter-spacing:.13em;border-left:1px solid #fff8;padding-left:16px;color:#fff1da}
+#lobby .masthead svg{color:var(--gold);width:62px;height:30px}
+#lobby h1{font:700 clamp(55px,6.9vw,132px)/1.24 var(--yf-serif);margin:12px 0 0 -.04em;letter-spacing:.08em;text-shadow:0 3px 25px #0005}
+#lobby .modebox{position:absolute;width:clamp(295px,26vw,480px);right:max(7vw,var(--right));top:51%;transform:translateY(-50%)}
+#lobby .modebox > div:not(.modeTools) > button{position:relative;justify-content:flex-start;width:100%;min-height:clamp(64px,10vh,106px);padding:0 18px;gap:19px;font-size:clamp(22px,2.08vw,36px);letter-spacing:.08em;font-weight:600;border-bottom:1px solid #ffffff42;border-radius:0;transition:background .2s,color .2s,padding .2s}
+#lobby .modebox button svg{width:1em;height:1em;stroke-width:1.45}
+#lobby .modebox button small{font-size:12px;letter-spacing:.08em;margin-left:auto;font-weight:450}
+#lobby .modebox button i{width:.36em;height:.36em;margin-left:auto;border-top:2px solid var(--gold);border-right:2px solid var(--gold);transform:rotate(45deg)}
+#lobby .modebox button small+i{margin-left:0}
+#lobby .modebox button:disabled{color:#d1d8df93;cursor:default;background:none}
+#lobby .modebox > div:not(.modeTools)>button:enabled:is(:hover,:focus-visible){background:linear-gradient(90deg,#ffda952b,transparent);color:var(--gold);padding-left:28px;box-shadow:inset 3px 0 var(--gold)}
+#lobby .modebox #story{color:#ffe4af}
+#lobby .modebox #story .story-badge{color:#ffe4af;border:1px solid #ffe4af99;border-radius:999px;padding:3px 8px;letter-spacing:.05em;line-height:1.1}
+#lobby .modebox #story .story-mark{width:10px;height:10px;margin-left:-8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #ffdda033,0 0 16px #ffdda0;animation:story-pulse 2.2s ease-in-out infinite}
+@keyframes story-pulse{0%,100%{opacity:.72;transform:scale(.86)}50%{opacity:1;transform:scale(1.15)}}
+#lobby .modebox #backModes{font-size:16px;min-height:48px;gap:9px}
+#lobby #worldHint{font-size:14px;margin:18px;max-width:26em;line-height:1.8;color:#e8ecf1}
+#lobby .modeTools{display:flex;align-items:center;margin-top:clamp(14px,4vh,42px);gap:18px}
+#lobby .modeTools button{font-size:16px;gap:10px;padding:0 14px;letter-spacing:.1em}
+#lobby .modeTools button svg{width:20px;height:20px}
+#lobby .sequence{position:absolute;display:flex;align-items:center;gap:16px;bottom:max(6.5vh,var(--bottom));left:var(--gutter)}
+#lobby .sequence button{border:1px solid #fff6;border-radius:50%;background:#08142133}
+#lobby .sequence button:hover{background:#ffffff26}
+#lobby .sequence > div{min-width:150px;letter-spacing:.15em}
+#filmstrip{display:flex;gap:5px;margin-top:10px}
+#filmstrip span{height:2px;flex:1;background:#fff5}
+#filmstrip .active{background:var(--gold)}
+#lobby :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#storyInfo{width:min(610px,calc(100vw - 32px));padding:0;border:1px solid #ffe0a766;border-radius:16px;background:#101a2cec;color:#fffaf0;box-shadow:0 28px 90px #020814a8}
+#storyInfo::backdrop{background:#02081299;backdrop-filter:blur(7px)}
+#storyInfo .story-card{position:relative;padding:42px clamp(24px,5vw,54px) 38px}
+#storyInfo .story-close{position:absolute;right:12px;top:10px;width:42px;height:42px;font-size:28px;color:#fff8}
+#storyInfo .story-close:hover{color:#ffe1a0;background:#ffffff14}
+#storyInfo .story-kicker{margin:0 0 14px;color:#ffdda0;font-size:13px;letter-spacing:.18em}
+#storyInfo h2{margin:0 0 20px;font:600 clamp(27px,4vw,40px)/1.3 var(--yf-serif);letter-spacing:.08em;color:#fff7e5}
+#storyInfo p{margin:0 0 14px;font-size:16px;line-height:2;color:#f0ede6}
+#storyInfo .story-contact{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:11px 16px;border:1px solid #ffe0a799;border-radius:999px;color:#ffe1a0;letter-spacing:.08em}
+#storyInfo .story-contact:hover{background:#ffe0a01c}
+#wardrobe{width:min(914px,92vw);height:min(716px,91dvh);margin:auto;border-radius:18px;box-shadow:0 30px 120px #03091273}
+#wardrobe::backdrop{background:#0311218c;backdrop-filter:blur(5px)}
+#wardrobe[open]{grid-template-columns:1fr minmax(404px,1.07fr)}
+#wardrobe .tailor{padding:20px 30px;gap:14px}
+#wardrobe .stamp{left:24px;top:23px}
+#wardrobe .stamp b{font-size:23px}
+#wardrobe .stage{inset:10% 1% 12%}
+#wardrobe .orbit{bottom:16px}
+#wardrobe #fitTitle{font-size:26px}
+#wardrobe #clothes{gap:10px}
+#wardrobe legend{margin-bottom:5px}
+#wardrobe fieldset button{min-height:37px}
+#wardrobe #fit-head button{height:44px}
+#wardrobe #fit-tone button::before{content:'';width:13px;height:13px;border-radius:50%;background:#b9e83d;box-shadow:inset 0 0 0 1px #0002}
+#wardrobe #fit-tone [value=Gold]::before{background:linear-gradient(135deg,#182238 48%,#efe04a 52%)}
+#wardrobe .match{display:block;line-height:1.65;color:#805421;background:#f4eedf;padding:8px 12px;border-radius:6px}
+#wardrobe .match:before{content:none}
+#wardrobe #enter3d{min-height:46px}
+#wardrobe #fitLinks{gap:8px;flex-wrap:wrap;font-size:12px}
+#wardrobe #fitLinks a,#wardrobe #startAt{min-height:30px;height:30px}
+#wardrobe #fitRoute:not([hidden])~#fitMode{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ #lobby .lobby-shade{background:linear-gradient(#07172a99,transparent 33%,#0715249e 50%,#041425f2 90%)}
+ #lobby .masthead{top:15%;bottom:auto}
+ #lobby h1{font-size:12vw;letter-spacing:.09em;margin-top:4px}
+ #lobby .masthead svg{height:23px;width:45px}
+ #lobby .modebox{top:auto;bottom:max(12dvh,78px);transform:none;right:var(--gutter);width:min(345px,86vw)}
+ #lobby .modebox>div:not(.modeTools)>button{min-height:clamp(48px,8dvh,72px);font-size:21px;padding:0 10px}
+ #lobby .modebox #story .story-badge{font-size:10px;padding:3px 6px}
+ #lobby .modeTools{margin-top:10px}#lobby #worldHint{margin:10px;font-size:13px}
+ #lobby .sequence{bottom:max(2.5dvh,var(--bottom));left:auto;right:var(--gutter);gap:9px}
+ #wardrobe{width:94vw;height:94dvh;border-radius:14px}
+ #wardrobe .stamp{top:14px;left:15px}#wardrobe .stamp b{font-size:16px}
+ #wardrobe .studio{min-height:190px;flex:1}
+ #wardrobe .stage{inset:1% 0 0}
+ #wardrobe .tailor{padding:8px 16px 10px;gap:7px}
+ #wardrobe #clothes{gap:6px}#wardrobe #fitTitle{font-size:22px}
+ #wardrobe legend{margin-bottom:3px}#wardrobe fieldset button{min-height:36px}
+ #wardrobe .match{padding:5px 9px;margin-top:6px;line-height:1.4}
+ #wardrobe #fitLinks{margin-top:1px}
+}
+@media(prefers-reduced-motion:reduce){#lobby .modebox #story .story-mark{animation:none}}
+@media(orientation:landscape) and (max-height:690px){
+ #lobby .modebox>div:not(.modeTools)>button{min-height:clamp(40px,12.5vh,64px);font-size:19px}
+ #lobby .modeTools{margin-top:8px;flex-wrap:wrap;gap:10px}#lobby #worldHint{margin:7px 12px;line-height:1.4;font-size:13px}
+ #lobby h1{font-size:clamp(34px,5.8vw,64px)}#lobby .masthead{bottom:28%}#lobby .modebox{right:4vw;width:min(44vw,360px)}
+ #wardrobe{width:min(96vw,860px);height:94dvh}
+ #wardrobe[open]{grid-template-columns:minmax(150px,0.75fr) minmax(310px,1.25fr);overflow-y:auto;align-items:start}
+ #wardrobe .studio{height:94dvh;min-height:0;position:sticky;top:0}
+ #wardrobe .stamp b{font-size:16px}#wardrobe .tailor{justify-content:flex-start;margin:0 auto;padding:10px 18px 18px}
+}
+@media(pointer:fine) and (hover:hover){
+ #lobby .touch-only-tool{display:none}
+}
+@media(prefers-reduced-motion:reduce){#lobby button{transition:none!important}}
+
+#lobby{overflow:hidden;background:#10243a}
+#lobby .reel{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:42% center;animation:reel 13.5s ease-in-out both}
+#lobby.paused .reel,body:has(dialog[open]) #lobby .reel{animation-play-state:paused}
+@keyframes reel{from{transform:scale(1.01)}to{transform:scale(1.084) translateX(-1.2%)}}

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#19191b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="放学以后" />
+    <meta name="description" content="走进淅川一高初级 3D 校园建模，漫步湖畔或自由飞行。仅供学习交流与娱乐，请勿侵权。" />
+    <title>放学以后 · 淅川一高 3D（开源初级版）</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2" />
+    <link rel="icon" href="./icons/icon-192.png?v=2" type="image/png" />
+    <link rel="stylesheet" href="./campus.css?v=1225land" />
+    <link rel="stylesheet" href="../youfang.css" />
+    <link rel="stylesheet" href="../identity.css" />
+    <link rel="stylesheet" href="./students/wardrobe.css?v=1225land" />
+    <link rel="stylesheet" href="./lobby.css?v=1225land" />
+    <link rel="stylesheet" href="./point.css?v=1225hud" />
+    <link rel="stylesheet" href="./ccd.css?v=1225hud" />
+    <link rel="stylesheet" href="./locator.css?v=1225hud" />
+  </head>
+  <body data-play="lobby">
+    <canvas id="view" tabindex="-1" aria-label="淅川一高校园三维场景，拖动看向四周"></canvas>
+    <canvas id="atlas" width="1" height="1" aria-label="校园二维地图，拖动平移，双指缩放"></canvas>
+    <button id="miniMap" type="button" aria-label="打开校园地图" aria-keyshortcuts="M" title="校园地图 · M">
+      <canvas id="radar" width="240" height="240"></canvas><span id="miniPlace"></span>
+    </button>
+    <div id="labelLayer"></div>
+    <main id="lobby" aria-label="放学以后 · 主菜单" hidden>
+      <div class="lobby-shade"></div>
+      <a id="portalBack" href="https://github.com/YouFangZeXian/XCYG" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>开源仓库</a>
+      <div class="masthead">
+        <div><svg viewBox="0 0 68 30" aria-hidden="true"><path d="M2 22h64M14 27h30M23 22a14 14 0 0 1 28 0M37 2v2M16 7l4 3M58 7l-4 3"/></svg>淅川一高<span>开源初级版</span></div>
+        <h1>放学以后</h1>
+      </div>
+      <div class="modebox">
+        <div id="mainModes">
+          <button id="story" type="button" aria-haspopup="dialog" aria-controls="storyInfo"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>故事模式<small class="story-badge">序章未完</small><i class="story-mark" aria-hidden="true"></i></button>
+          <button id="online"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v1M16 4a4 4 0 0 1 0 8m2 2q4 1 4 6"/></svg>联机模式<i></i></button>
+          <button id="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 16.5 2.8-6.2 6.2-2.8-2.8 6.2z"/></svg>自由探索<small>单机</small><i></i></button>
+        </div>
+        <div id="worldModes" hidden>
+          <button id="backModes"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg>返回主菜单</button>
+          <button id="world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>大世界<i></i></button>
+          <button disabled id="privateRoom"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V4h12v16M14 12h1"/></svg>自建房间<small>暂未开放</small></button>
+          <p id="worldHint" role="status">起个名字即可和同学一起逛校园，无需密码。进入后同场玩家能看到你的名字、形象和位置。</p>
+        </div>
+        <div class="modeTools"><button id="lobbySettings" data-i="options">设置</button><button data-guide data-i="help">玩法</button><button id="lobbyLandscape" type="button" class="touch-only-tool" title="安卓一键横屏全屏游玩">横屏全屏游玩</button></div>
+      </div>
+      <div class="sequence">
+        <button id="pauseTour" aria-label="暂停预览"></button>
+        <div><span id="tourPlace"></span><div id="filmstrip"></div></div>
+        <button id="nextTour" aria-label="下一个地点"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </main>
+    <dialog id="storyInfo" aria-labelledby="storyInfoTitle">
+      <div class="story-card">
+        <button class="story-close" type="button" aria-label="关闭故事模式介绍">×</button>
+        <p class="story-kicker">故事模式 · 未完待续</p>
+        <h2 id="storyInfoTitle">一片夹在书里的银杏叶</h2>
+        <p>故事模式暂未上线。我们还在想，怎样才能写出一段平淡却刻骨铭心的故事。就像毕业多年后，偶然翻开一本旧书，看见那片曾经当作书签的银杏叶，一下子又想起了那段时光。</p>
+        <p>如果你有好的故事，欢迎告诉我们；也欢迎你以制作者的身份加入我们。</p>
+        <p>当然，如果你没有故事想分享，但也想参与其中，成为故事里的主要人物或次要人物，也请联系我们。</p>
+        <a href="https://github.com/YouFangZeXian/XCYG" target="_blank" rel="noopener" class="story-contact">前往 GitHub 开源仓库参与共创 <span aria-hidden="true">↗</span></a>
+      </div>
+    </dialog>
+    <dialog id="wardrobe" aria-labelledby="fitTitle">
+      <div class="studio">
+        <div class="stamp"><b id="modeTitle">自由探索</b><span>淅川一高</span></div>
+        <div class="stage"><canvas id="modelView" tabindex="0" aria-label="角色预览，拖动或用左右方向键旋转"></canvas></div>
+        <div class="orbit">
+          <button id="rotateLeft" aria-label="向左转"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+          <span><b id="stature"></b><span id="fitLabel" role="status"></span></span>
+          <button id="rotateRight" aria-label="向右转"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button id="retryFit" hidden>重试</button>
+        </div>
+      </div>
+      <div class="tailor">
+        <div class="heading"><h1 id="fitTitle" tabindex="-1">选择形象</h1><button id="cancelFit" aria-label="返回模式选择">返回</button></div>
+        <div><div id="clothes"></div><label id="mapConsent" hidden><input type="checkbox" id="showOnMap"><span>在地图上显示我的位置<small>同场可见昵称和位置；关闭不影响附近角色可见性</small></span></label><p class="match">校园按《夏季作息时间表》刷新 NPC（3 秒 = 游戏内 1 分钟），22:30 熄灯后休息。</p></div>
+        <div>
+          <label id="fitRoute">出发地点 <select id="startAt" aria-label="出发地点">
+            <option value="hall-north">高三 · 北楼二层走廊</option>
+            <option value="room-north">高三 · 北楼教室</option><option value="room-south">高三 · 南楼教室</option>
+            <option value="dorm-1f">高三 · 宿舍一楼（101–106）</option>
+            <option value="canteen-senior">高三 · 食堂（一至三楼）</option>
+            <option value="canteen-second">高二 · 食堂（一至三楼）</option>
+            <option value="canteen-first">高一 · 食堂（一至三楼）</option>
+            <option value="spot-boys">高三 · 男生宿舍入口</option><option value="spot-girls">高三 · 女生宿舍入口</option>
+            <option value="spot-senior-north">高三 · 北楼卫生间转角</option>
+            <option value="start-senior">高三庭院</option><option value="start-second">高二庭院</option>
+            <option value="start-first">高一庭院</option><option value="start-library">图书馆前步道</option>
+            <option value="start-track">大操场</option><option value="start-gate">正门广场</option>
+            <option value="walk-north">北楼 · 上楼</option><option value="down-north">北楼 · 下楼</option>
+          </select></label>
+          <button id="enter3d" disabled><span id="enterLabel" aria-live="polite">进入校园</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+          <div id="fitLinks"><span id="fitMode"></span><a href="./pixel/">换成像素版 ↗</a></div>
+        </div>
+      </div>
+    </dialog>
+    <header id="hud">
+      <div class="origin">
+        <a class="hud-back" href="https://github.com/YouFangZeXian/XCYG" target="_blank" rel="noopener" aria-label="开源仓库" title="开源仓库">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </a>
+        <button id="places" aria-label="换地点" aria-haspopup="dialog">
+          <span class="place-title">淅川一高<small id="nearby" hidden></small></span>
+          <span id="where">新校区</span>
+          <svg class="place-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      </div>
+      <div class="hud-center">
+        <div class="hud-info-pill">
+          <button id="compass" title="回正校园方向" aria-label="回正校园方向">
+            <svg viewBox="0 0 44 44" id="needle">
+              <circle cx="22" cy="22" r="19" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.6" />
+              <path d="M22 6 28 30 22 25 16 30Z" fill="#d9bf8a" stroke="none" />
+            </svg>
+          </button>
+          <button id="scheduleChip" type="button" aria-haspopup="dialog" title="查看夏季作息时间表、切换时段与天气">
+            <b data-clock>07:50</b><span data-period>上午一节</span>
+          </button>
+        </div>
+        <nav aria-label="探索模式">
+          <button id="walk" aria-label="角色漫游" data-i="walk">漫游</button
+          ><button id="fly" aria-label="自由飞行" data-i="fly">飞行</button>
+        </nav>
+      </div>
+      <div class="actions">
+        <button id="bagBtn" class="hud-circle" aria-label="打开背包换装" title="背包换装 · B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9Zm3 5h8m-5 0v3"/></svg><span class="sr-only">背包</span></button>
+        <button id="ccdBtn" class="hud-circle" aria-label="CCD 相机拍照" title="CCD 相机 · P"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span class="sr-only">相机</span></button>
+        <button id="map" class="hud-circle" data-i="map" aria-label="校园地图" title="校园地图 · M"></button>
+        <button id="pure" class="hud-circle actions-desktop-only" data-i="pure" title="沉浸全屏模式 · H" aria-label="沉浸全屏模式 H"></button>
+        <button id="options" class="hud-circle actions-desktop-only" data-i="options" aria-haspopup="dialog" title="探索设置" aria-label="探索设置"></button>
+        <div class="more-wrap">
+          <button id="moreBtn" class="hud-circle" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="更多功能" title="更多功能">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <div id="moreMenu" role="menu" hidden>
+            <button id="report" type="button" role="menuitem" data-i="pen">反馈与视角</button>
+            <button id="menuPointHere" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="1"/></svg><span>指这里</span></button>
+            <button id="pointerLockBtn" class="desktop-only-item" type="button" role="menuitem" aria-pressed="false" data-i="lock">锁定鼠标视角 (L)</button>
+            <button id="menuLandscape" class="touch-only-item" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M17 12h.01"/></svg><span>横屏全屏游玩</span></button>
+            <button id="menuPure" type="button" role="menuitem" data-i="pure">沉浸 / 全屏</button>
+            <button id="menuOptions" type="button" role="menuitem" data-i="options">探索设置</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <button id="resume" hidden>退出沉浸</button>
+    <button id="resumeLandscape" hidden>横屏</button>
+    <dialog id="lightPanel">
+      <div class="top">
+        <h2>探索设置</h2>
+        <button data-close aria-label="关闭">×</button>
+      </div>
+      <div class="utilities">
+        <button data-account data-i="people" aria-label="县高账号">账号</button
+        ><button id="home" data-i="home">初始视角</button
+        ><button id="help" data-guide data-i="help">玩法</button>
+      </div>
+      <section><button id="returnLobby">返回主菜单</button><button id="hallStart">北楼二层长廊</button></section>
+      <button id="landscapeBtn" class="app-install-btn app-land-btn" type="button">横屏全屏游玩</button>
+      <button id="installAppBtn" class="app-install-btn" type="button">添加到手机桌面（全屏 App 体验）</button>
+      <h3>界面与输入适配</h3>
+      <div id="hudInputMode" class="seg-row" role="group" aria-label="输入模式">
+        <button type="button" data-val="auto" aria-pressed="true">自动识别</button>
+        <button type="button" data-val="mouse" aria-pressed="false">键鼠模式</button>
+        <button type="button" data-val="touch" aria-pressed="false">触屏模式</button>
+      </div>
+      <small id="hudInputStatus">当前：自动识别</small>
+      <h3>HUD 显示等级</h3>
+      <div id="hudDisplayLevel" class="seg-row" role="group" aria-label="HUD 显示等级">
+        <button type="button" data-val="full" aria-pressed="true">完整</button>
+        <button type="button" data-val="compact" aria-pressed="false">精简</button>
+        <button type="button" data-val="immersive" aria-pressed="false">沉浸</button>
+      </div>
+      <label class="hud-check-row"><input type="checkbox" id="hudAutoFade" checked /><span>静置几秒后自动淡化非必要 HUD（触控核心键保持可用）</span></label>
+      <small id="playTips">空格跳跃 · X 蹲下 · V 视角 · B 背包换装 · P 打开 CCD 相机 · G 指这里 · H 沉浸<span class="worldOnly"> · E 进出建筑</span></small>
+      <h3>教室开放方式</h3>
+      <div id="classroomModeSetting" class="seg-row seg-two" role="group" aria-label="教室开放方式">
+        <button type="button" data-val="portal" aria-pressed="true">光圈交互（默认流畅）</button>
+        <button type="button" data-val="open" aria-pressed="false">全教室直进（高开销）</button>
+      </div>
+      <small id="classroomModeDesc">光圈交互：全校教室均可从门口光圈切换进入（5 套差异化教室实景），不能直接穿门但运行流畅。切换模式将重新加载校园并保留当前位置。</small>
+      <h3>夏季作息 · 游戏时间</h3>
+      <div class="schedule-now">
+        <b data-clock>07:50</b>
+        <span data-period-full>上午第一节</span>
+        <span id="weatherStatus">晴朗</span>
+      </div>
+      <small>标准游戏流速：3 秒 = 游戏内 1 分钟（40 分钟课程 = 120 秒）。光照、天气、黑板/电子白板与全校 NPC 均随作息表自动刷新。</small>
+      <div id="schedulePresets"></div>
+      <h3>光照与天气</h3>
+      <div class="time-row">
+        <select id="timeMode" aria-label="校园光照"></select>
+        <select id="weatherMode" aria-label="校园天气"></select>
+      </div>
+      <div id="roomSettings" hidden>
+        <h3>教室 · 走廊侧横拉高窗</h3>
+        <section><button id="sashes">打开高窗</button></section>
+      </div>
+      <h3>画质 · <span id="qualityLabel"></span></h3>
+      <section id="tier"></section>
+      <small>切换时重新加载模型，保留当前位置。默认流畅档保留地砖光泽，标准及以上开启实时倒影。</small>
+      <button id="moreReport">反馈与记录视角 ↗</button>
+      <h3 class="worldOnly">幕墙分层</h3>
+      <section class="worldOnly" id="films">
+        <label><input type="checkbox" id="fine" checked />浅色细字</label
+        ><label><input type="checkbox" id="wide" checked />跨格青纹</label
+        ><label><input type="checkbox" id="left" checked />左侧红屏</label
+        ><label><input type="checkbox" id="right" checked />右侧红屏</label>
+      </section>
+      <small class="worldOnly">细字与侧屏文字为示意，未释读原文。点左上角「换地点」可浏览六个湖心机位。</small>
+    </dialog>
+    <aside id="tools">
+      <button id="pov" class="hud-circle" data-i="eye" title="切换第一/第三人称 · V" aria-label="切换视角"></button>
+      <button id="pointHere" class="hud-circle" title="指这里 · G" aria-label="指这里" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1"/></svg></button>
+    </aside>
+    <aside id="keyGuide" aria-label="键鼠操作指南">
+      <button id="keyGuideToggle" type="button" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10 10h.01M14 10h.01M17 10h.01M8 14h8"/></svg>
+        <span id="keyGuideTitle">角色漫游 · 键位</span>
+        <svg class="kg-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="keyGuideBody"></div>
+    </aside>
+    <dialog id="pointing" aria-labelledby="aimTitle">
+      <div id="aimSurface" tabindex="-1" aria-label="点画面重新定位，默认画面中心"></div>
+      <span id="aimPin" aria-hidden="true"></span>
+      <div class="pointHead"><b id="aimTitle">指这里</b>点画面改位置 · 仅保存在本机<button data-close aria-label="结束标记">×</button></div>
+      <div class="pointBar">
+        <span id="pointInfo" role="status"></span>
+        <input id="pointNote" maxlength="240" autocomplete="off" placeholder="哪里不对？也可以留空" aria-label="标记备注" />
+        <button id="copyPoint">复制标记</button><button id="savePoint" title="下载位置和备注到本机 · G">保存标记</button>
+        <textarea id="manualPoint" hidden readonly aria-label="手动复制标记"></textarea>
+      </div>
+    </dialog>
+    <div id="flight">
+      <button id="up" class="hud-circle" data-i="up" aria-label="上升"></button><span id="alt">0 m</span
+      ><button id="down" class="hud-circle" data-i="down" aria-label="下降"></button>
+    </div>
+    <div id="moves" hidden>
+      <button id="squat" class="hud-circle hud-action-sub" title="蹲下 / 起身 · X" aria-label="蹲下" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l5 5 5-5M7 13l5 5 5-5"/></svg>
+      </button>
+      <button id="leap" class="hud-circle hud-action-main" title="跳跃 · 空格" aria-label="跳跃">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+      </button>
+    </div>
+    <div id="stick"><i></i></div>
+    <div id="speed">
+      <button id="speedToggle" class="hud-circle speed-pill" type="button" aria-expanded="false" aria-label="切换速度档位" title="点击展开速度调节">
+        <b id="rate">1×</b>
+      </button>
+      <div class="speed-drawer">
+        <button id="slower" data-i="minus" aria-label="减速"></button>
+        <small id="speedLabel">行走速度</small>
+        <button id="faster" data-i="plus" aria-label="加速"></button>
+      </div>
+    </div>
+    <footer>
+      <button id="door" hidden><kbd class="door-key">E</kbd><span id="doorText"></span></button>
+      <div id="guideRoute">
+        <select id="destinationFloor" aria-label="带路目标楼层" hidden>
+          <option value="2">二楼</option><option value="3">三楼</option>
+          <option value="4">四楼</option><option value="5">五楼</option>
+        </select>
+        <button id="ascend" hidden>沿楼梯上二楼</button>
+      </div>
+      <div id="guide" hidden></div>
+      <div id="maprow" hidden>
+        <button id="pinWalk">到这里漫游</button><button id="pinFly">飞到上空</button
+        ><button id="pinNote">反馈此处</button>
+      </div>
+    </footer>
+    <div id="toast" role="status" hidden></div>
+    <div id="loading">
+      <div class="loader"></div>
+      <b>放学以后</b><span id="loadtext">正在载入淅川一高…</span><a href="?lite=1">返回流畅模式主菜单</a
+      ><a href="./pixel/">打开像素版</a><a href="https://github.com/YouFangZeXian/XCYG" target="_blank" rel="noopener">开源仓库</a>
+    </div>
+    <div id="study" hidden>
+      <button data-i="prev" id="prevImg" aria-label="上一组"></button
+      ><button id="focusImg" title="重新对准本组视角">
+        <b id="imgCaption"></b><small id="imgIndex"></small>
+      </button>
+      <button data-i="next" id="nextImg" aria-label="下一组"></button
+      ><button id="exitStudy" data-i="close" aria-label="退出机位浏览"></button>
+    </div>
+
+    <dialog id="drawer">
+      <div class="top">
+        <h2>换地点</h2>
+        <button data-close aria-label="关闭">×</button>
+      </div>
+      <div class="products"><a href="https://github.com/YouFangZeXian/XCYG" target="_blank" rel="noopener">← 开源仓库</a><a href="./pixel/">去像素版 ↗</a></div>
+      <h3>高三 · 二楼教室</h3>
+      <section><button id="hallVisit">北楼 · 二层长廊</button><button id="stairsDown">北楼 · 下楼起点</button></section>
+      <section id="classrooms" style="margin-top:3px">
+        <button data-room="north">北楼 · 朝校门</button>
+        <button data-room="corner">北楼 · 宿舍侧二楼</button>
+        <button data-room="south">南楼 · 朝食堂</button>
+        <button id="dormVisit">宿舍一楼</button>
+      </section>
+      <h3>三栋食堂 · 一至三楼开放</h3>
+      <section>
+        <button data-canteen="senior">高三食堂（三层）</button>
+        <button data-canteen="second">高二食堂（三层）</button>
+        <button data-canteen="first">高一食堂（三层）</button>
+      </section>
+      <small>教室门随机开闭，请从敞开的门进出。</small>
+      <h3>高三 · 宿舍入口</h3>
+      <section><button data-spot="boys">男生宿舍 · 台阶与坡道</button><button data-spot="girls">女生宿舍 · 双向台阶</button></section>
+      <h3>教学楼 · 二层卫生间</h3>
+      <section><button data-spot="senior-north">高三北楼</button><button data-spot="senior-south">高三南楼</button></section>
+      <section><button data-spot="second-north">高二北楼</button><button data-spot="second-south">高二南楼</button></section>
+      <section><button data-spot="first-north-a">高一北一</button><button data-spot="first-north-b">高一北二</button><button data-spot="first-south">高一南楼</button></section>
+      <h3>高三 · 楼梯与长廊</h3>
+      <section><button data-spot="beam">博 · 梁下通道</button><button data-spot="phone">北楼 · 电话墙</button></section>
+      <section><button data-spot="corner">南楼 · 转角</button><button data-spot="gallery">教室长廊</button><button data-spot="link">会议室通口</button></section>
+      <section><button data-stair="south">南楼 · 长廊梯</button><button data-stair="meeting">南楼 · 会议室梯</button></section>
+      <h3>高三 · 博</h3>
+      <section id="starts">
+        <button data-stair="left">办公楼左梯</button>
+        <button data-stair="right">办公楼右梯</button>
+        <button data-stair="north">北楼第二梯</button>
+      </section>
+      <small>选入口和目标楼层，可沿台阶上二至五楼，再沿原路下楼。手动移动可随时接管。</small>
+      <h3>高二 · 文</h3>
+      <section>
+        <button data-stair="wen-left">文 · 左梯</button>
+        <button data-stair="wen-right">文 · 右梯</button>
+      </section>
+      <h3 class="worldOnly">走进校园 · 室内体验</h3>
+      <section class="worldOnly" id="venues"></section>
+      <small class="worldOnly">靠近楼外按 E 进入，室内再按 E 返回。除高三南北楼二层实景教室外，其余为可漫游的室内样板，不代表实际布局。</small>
+      <h3>湖心图书馆</h3>
+      <section id="lakeViews"></section>
+      <h3>高三庭院与路网</h3>
+      <section id="courtViews"></section>
+      <h3>校园地点</h3>
+      <section id="dest"></section>
+      <a class="link" id="quality" href="?lite=1">切换流畅模式</a>
+    </dialog>
+    <dialog id="appGuide" aria-labelledby="appGuideTitle">
+      <div class="top">
+        <h2 id="appGuideTitle">手机全屏 App 体验</h2>
+        <button data-close aria-label="关闭">×</button>
+      </div>
+      <div id="appGuideBody" class="app-guide-body"></div>
+      <button type="button" data-close class="app-guide-ok">我知道了</button>
+    </dialog>
+    <script type="module" src="./foyer.js?v=1225land"></script>
+  </body>
+</html>

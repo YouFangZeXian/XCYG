@@ -1,0 +1,23 @@
+#pointHere svg{color:#e6cfa0}
+#pointHere:hover{background:var(--hud-smoke-hover)}
+.mapping #pointHere,body:has(#pointing[open]) > :is(#hud,#tools,#speed,#stick,#moves,#flight,#study,#resume,footer,#toast){display:none!important}
+#pointing{position:fixed;inset:0;width:100%;height:100%;margin:0;max-height:none;background:none;border:none;padding:0;border-radius:0;overflow:hidden;color:white;--gold:#ffdfa3}
+#pointing::backdrop{background:transparent}
+#aimSurface{position:absolute;inset:0;cursor:crosshair;outline:none;touch-action:manipulation}
+#aimPin{position:absolute;transform:translate(-50%,-50%);pointer-events:none;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 0 1px #18242da0,0 0 12px #0008,inset 0 0 6px #10101b6b}
+#aimPin:after{content:'';width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 2px black}
+#aimPin.miss{border-style:dashed;--gold:#fff}
+#pointing .pointBar,#pointing .pointHead{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#0f2132f5;box-shadow:0 5px 24px #0003;border:1px solid #ffffff36;border-radius:12px}
+#pointing .pointHead{top:max(12px,var(--top));padding:0 5px 0 17px;gap:10px;white-space:nowrap;font-size:13px}
+#pointing .pointHead b{color:var(--gold)}
+#pointing .pointHead button{font-size:23px;min-width:36px}
+#pointing .pointBar{bottom:max(14px,var(--bottom));width:min(590px,94vw);gap:9px;flex-wrap:wrap;padding:14px 17px}
+#pointInfo{font-size:13px;color:#f8eccf;flex:1 0 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pointing input,#manualPoint{border:1px solid #ffffff3d;background:#ffffff0e;font:inherit;user-select:text;color:#fff;min-width:0;border-radius:6px;padding:11px;flex:1}
+#pointing input::placeholder{color:#c1c8cd}
+#pointing button{border-radius:6px;padding:0 12px}
+#pointing button:hover{background:#ffffff25}
+#pointing #savePoint{background:var(--gold);color:#192737;font-weight:650}
+#manualPoint{flex-basis:100%;height:56px;font-size:12px}
+@media(max-width:570px){#pointing .pointBar{padding:11px;gap:6px}#pointing input{flex-basis:100%;font-size:16px}#pointing .pointBar button{flex:1}#pointing .pointHead{font-size:12px;gap:4px;padding-left:10px}#pointing #pointInfo{font-size:12px}}
+@media(max-height:480px){#tools{grid-auto-flow:column;gap:3px}#pointing .pointBar{padding:6px 10px;gap:4px}#pointing .pointHead{top:6px}}

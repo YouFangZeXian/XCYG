@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "放学以后 · 淅川一高 3D",
+  "short_name": "放学以后",
+  "description": "走进淅川一高初级 3D 校园建模，仅供学习交流与娱乐，请勿侵权。",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#19191b",
+  "theme_color": "#19191b",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

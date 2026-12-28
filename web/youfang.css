@@ -1,0 +1,382 @@
+html:has(.yf[open]) {
+  overflow: hidden;
+}
+dialog.yf {
+  --accent: var(--yf-blue);
+  box-sizing: border-box;
+  width: min(438px, 92vw);
+  max-width: none;
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  border: 0;
+  padding: 0;
+  border-radius: var(--yf-image);
+  background: var(--yf-paper);
+  color: #0a1a26;
+  box-shadow: none;
+  font:
+    400 15px/1.6 -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  text-align: left;
+  touch-action: pan-y;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.yf::backdrop {
+  background: #081a2a70;
+  backdrop-filter: blur(9px);
+}
+.yf .yf-inner {
+  position: relative;
+  padding: 29px 28px 20px;
+  isolation: isolate;
+}
+.yf button,
+.yf a {
+  font: inherit;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  gap: 7px;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.yf button:focus-visible,
+.yf a:focus-visible {
+  outline: 3px solid var(--yf-blue);
+  outline-offset: 2px;
+}
+.yf button:hover,
+.yf a:hover {
+  filter: brightness(0.83);
+}
+.yf a:hover {
+  text-decoration: underline;
+}
+.yf svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+.yf h2,
+.yf h3,
+.yf p {
+  margin: 0;
+  letter-spacing: 0;
+  text-align: left;
+}
+.yf h2 {
+  font-weight: 650;
+  font-size: 26px;
+  line-height: 1.3;
+  margin-bottom: 7px;
+}
+.yf p {
+  color: #50616c;
+  font-size: 14px;
+}
+.yf .yf-contact-intro p {
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.yf .yf-contact-intro p + p {
+  margin-top: 5px;
+}
+.yf .yf-close,
+.yf .yf-copy {
+  border-radius: 50%;
+  background: #f1f4f6;
+  color: #223542;
+  width: 37px;
+  height: 37px;
+  flex: none;
+}
+.yf .yf-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: #f5f7f9ed;
+}
+.yf .yf-copy svg {
+  width: 17px;
+  height: 17px;
+}
+.yf .yf-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e6eaed;
+}
+.yf-line > svg {
+  color: #566878;
+  align-self: flex-start;
+  margin-top: 5px;
+}
+.yf-line > div {
+  min-width: 0;
+  flex: 1;
+}
+.yf-line b,
+.yf #yfMail {
+  display: block;
+  font-size: 16px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.018em;
+}
+.yf #yfMail {
+  user-select: all;
+}
+.yf small {
+  display: block;
+  font-size: 13px;
+  color: #58707e;
+  font-weight: 400;
+}
+.yf .yf-status {
+  display: block;
+  min-height: 22px;
+  color: var(--accent);
+  text-align: center;
+  font-size: 13px;
+  padding-top: 4px;
+}
+.yf .yf-home {
+  display: flex;
+  font-size: 13px;
+}
+.yf #yfPosition b,
+.yf details {
+  font-size: 14px;
+}
+.yf details {
+  margin-top: 10px;
+}
+.yf summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.yf #code {
+  display: block;
+  width: 100%;
+  font: 13px/1.5 monospace;
+  margin: 8px 0;
+  resize: none;
+  padding: 7px;
+  border: 1px solid #a7bec6;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+#welcome.yf {
+  width: min(476px, 92vw);
+  --accent: var(--yf-ink);
+}
+.yf .yf-scene {
+  margin: -29px -28px 19px;
+  height: clamp(88px, 17dvh, 148px);
+  background: center 54% / cover url('/showcase/dusk-56.png');
+}
+.yf .yf-pixel {
+  background-image: url('/showcase/pixel.png');
+  image-rendering: pixelated;
+}
+.yf h2 small {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 14px;
+}
+.yf section {
+  margin-top: 15px;
+}
+.yf h3 {
+  font-size: 16px;
+  font-weight: 650;
+  margin-bottom: 3px;
+  color: var(--yf-ink);
+}
+.yf p.yf-invite {
+  margin: 17px 0;
+  padding-top: 13px;
+  border-top: 1px solid #dde6e4;
+  font-size: 13px;
+}
+.yf .yf-invite a {
+  display: inline;
+}
+.yf .yf-cta {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.yf .yf-commit,
+.yf .yf-go {
+  flex: 1;
+  min-height: 46px;
+  border-radius: var(--yf-chip);
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+}
+.yf .yf-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .yf .yf-desktop {
+    display: none;
+  }
+  .yf .yf-touch {
+    display: revert;
+  }
+}
+@media (max-width: 460px), (max-height: 690px) {
+  .yf .yf-inner {
+    padding: 22px 19px 16px;
+  }
+  .yf .yf-scene {
+    margin: -22px -19px 15px;
+    height: 104px;
+  }
+  .yf .yf-line {
+    gap: 9px;
+  }
+  .yf #yfMail {
+    font-size: 14px;
+  }
+  .yf h2 {
+    font-size: 23px;
+  }
+  .yf .yf-close {
+    top: 12px;
+    right: 12px;
+  }
+  .yf section {
+    margin-top: 11px;
+  }
+  .yf .yf-cta {
+    font-size: 14px;
+  }
+  .yf p {
+    font-size: 13px;
+  }
+  .yf .yf-cta a {
+    padding: 6px 0;
+  }
+}
+@media (max-width: 380px) {
+  .yf-line > svg {
+    display: none;
+  }
+  .yf .yf-line {
+    gap: 4px;
+  }
+  .yf .yf-copy {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-height: 590px) {
+  .yf .yf-contact-intro ~ .yf-line {
+    padding-block: 10px;
+  }
+  .yf .yf-scene {
+    display: none;
+  }
+  .yf .yf-inner {
+    padding: 20px;
+  }
+  .yf section {
+    margin-top: 8px;
+  }
+  #welcome.yf {
+    width: min(650px, 94vw);
+  }
+}
+
+dialog.yf .yf-account {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 14px;
+  border-block: 1px solid var(--yf-rule);
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--yf-ink);
+  justify-content: space-between;
+}
+.yf-account span + span {
+  margin-left: auto;
+  font-weight: 450;
+  color: var(--yf-grey);
+}
+.yf-account svg {
+  width: 16px;
+}
+#auth form label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  margin: 18px 0;
+}
+#auth input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid #bbb6ac;
+  border-radius: var(--yf-chip);
+  font: 16px var(--yf-sans);
+  color: var(--yf-ink);
+  background: white;
+  user-select: text;
+}
+#auth .fineprint {
+  font-size: 13px;
+}
+#auth .yf-status {
+  margin: 10px 0;
+}
+#auth button {
+  min-height: 42px;
+}
+.yf .yf-go {
+  color: #fff !important;
+}
+.yf .yf-cta a {
+  display: inline-flex;
+}
+@media (max-height: 770px) {
+  .yf .yf-scene {
+    height: 66px;
+  }
+  .yf section {
+    margin-top: 8px;
+  }
+  .yf p.yf-invite {
+    margin: 10px 0;
+    padding-top: 8px;
+  }
+}
+@media (max-height: 550px) {
+  .yf .yf-scene {
+    display: none;
+  }
+  #welcome .yf-cta {
+    position: sticky;
+    bottom: -2px;
+    background: var(--yf-paper);
+    padding: 6px 0;
+  }
+}

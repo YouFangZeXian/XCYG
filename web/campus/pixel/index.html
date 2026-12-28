@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <title>放学以后 · 淅川一高像素校园（开源初级版）</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../../youfang.css" />
+    <link rel="icon" href="../../brand.svg" />
+    <link rel="stylesheet" href="../../identity.css" />
+  </head>
+  <body>
+    <main id="game" aria-label="淅川一高新校区像素世界">
+      <canvas id="world" aria-label="点地面行走，点地标互动，方向键移动，E 互动，M 地图"></canvas>
+      <div id="marks"></div>
+      <div class="tl">
+        <a class="yf-back" href="../">返回 3D 校园</a>
+        <button id="user" class="panel" aria-label="编辑角色">
+          <span id="portrait"></span
+          ><span class="info"><strong>淅川一高</strong><span id="where">新校区 · 湖畔步道</span></span>
+        </button>
+        <button id="connection" data-account>
+          <span data-live id="online">登录 / 注册</span><span id="ping"></span>
+        </button>
+      </div>
+      <div class="tr">
+        <div id="time" class="panel"><span id="clock" data-clock></span></div>
+        <button class="square muted" id="sound" title="音乐开关" aria-label="音乐开关"></button
+        ><button class="square" id="gear" title="设置与玩法" aria-label="设置与玩法"></button>
+        <button class="square" id="pixelFeedback" data-contact>反馈</button>
+      </div>
+      <div id="mapbar" class="panel" hidden>
+        <button id="turn" aria-label="地图归位">↻</button><b>新校区全景</b
+        ><button id="less" aria-label="缩小">−</button><button id="more" aria-label="放大">＋</button
+        ><button id="back">返回</button>
+      </div>
+      <div id="zoom">
+        <button id="plus" class="square" aria-label="放大画面">＋</button
+        ><button id="minus" class="square" aria-label="缩小画面">−</button>
+      </div>
+      <button id="action" hidden></button><button id="leave" hidden>退出房间</button>
+      <nav class="panel" aria-label="校园工具栏"></nav>
+      <div id="stick" hidden><i></i></div>
+      <div id="toast" hidden role="status"></div>
+      <div id="transition"></div>
+    </main>
+    <dialog id="pixel-dialog">
+      <header><span id="title"></span><button id="close" aria-label="关闭">×</button></header>
+      <div id="body"></div>
+    </dialog>
+    <div
+      id="progress"
+      role="status"
+      style="
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        background: #25212a;
+        color: #ffe5ae;
+        z-index: 200;
+      "
+    >
+      放学以后 · 正在铺开校园地图…
+    </div>
+    <script type="module" src="../../youfang.js?v=1225c"></script>
+    <script type="module">
+      import('./game.js?v=1224g')
+        .then(() => document.getElementById('progress').remove())
+        .catch((e) => {
+          console.error(e);
+          document.getElementById('progress').innerHTML =
+            '<p>地图未能载入</p><button style="color:inherit" onclick="location.reload()">重试</button><a href="../" style="color:inherit">返回 3D 校园</a>';
+        });
+    </script>
+  </body>
+</html>

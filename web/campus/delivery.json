@@ -1,0 +1,27 @@
+{
+  "campus": {
+    "files": [
+      "fast-c60c1d3501ecbe5d.bin",
+      "fast-412e2df38e8c7345.bin",
+      "fast-fea361b8860b222a.bin",
+      "fast-282f41f88d78834d.bin",
+      "fast-3600ed98ae15ea78.bin"
+    ],
+    "size": 106899352,
+    "bytes": 17428328
+  },
+  "A": {
+    "files": [
+      "fast-a0a3aa3b81cb3041.bin"
+    ],
+    "size": 4625604,
+    "bytes": 1798124
+  },
+  "B": {
+    "files": [
+      "fast-2690b4cd1a46fb63.bin"
+    ],
+    "size": 4636476,
+    "bytes": 1804977
+  }
+}

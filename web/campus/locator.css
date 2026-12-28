@@ -1,0 +1,178 @@
+#atlas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: none;
+}
+
+.mapping #atlas {
+  display: block;
+}
+
+/* Unified circular minimap positioned per HUD layout */
+#miniMap {
+  --size: 112px;
+  display: block;
+  position: fixed;
+  z-index: 2;
+  padding: 0;
+  width: var(--size);
+  height: var(--size);
+  min-width: var(--size);
+  min-height: var(--size);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 252, 245, 0.36);
+  box-shadow: 0 4px 16px rgba(10, 14, 18, 0.32);
+  background: #21302e;
+  color: #f4f1ea;
+  touch-action: manipulation;
+  transition: opacity 0.3s ease, transform 0.14s ease;
+}
+
+#miniMap:active {
+  transform: scale(0.96);
+}
+
+#radar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+#miniMap::before {
+  content: "N";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #1f2b29;
+  font: 700 10px/1 system-ui;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.9);
+}
+
+#miniPlace {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 600 11px/1.3 var(--yf-sans, system-ui);
+  white-space: nowrap;
+  background: rgba(24, 27, 34, 0.84);
+  border: 1px solid rgba(255, 252, 245, 0.18);
+  color: #f4f1ea;
+  max-width: 136%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Desktop HUD: Minimap in bottom-left with M keycap hint */
+body[data-hud-layout='desktop'] #miniMap {
+  --size: 114px;
+  top: auto;
+  bottom: var(--bottom);
+  left: var(--left);
+}
+
+body[data-hud-layout='desktop'] #miniMap::after {
+  content: "M";
+  position: absolute;
+  right: 0;
+  bottom: 16%;
+  font: 600 10.5px/18px ui-monospace, SFMono-Regular, Menlo, monospace;
+  width: 19px;
+  height: 19px;
+  border: 1px solid rgba(255, 252, 245, 0.38);
+  border-radius: 5px;
+  background: rgba(24, 27, 34, 0.82);
+  color: #f4f1ea;
+}
+
+/* Mobile Portrait HUD: Compact circular minimap under top-left bar */
+body[data-hud-layout='mobile-portrait'] #miniMap {
+  --size: 78px;
+  top: calc(var(--top) + 50px);
+  left: var(--left);
+  bottom: auto;
+}
+
+body[data-hud-layout='mobile-portrait'] #miniPlace {
+  font-size: 10px;
+  padding: 2px 7px;
+}
+
+/* Mobile Landscape HUD: Ultra-compact circular minimap tucked cleanly above joystick */
+body[data-hud-layout='mobile-landscape'] #miniMap {
+  --size: 72px;
+  top: calc(var(--top) + 46px);
+  left: var(--left);
+  bottom: auto;
+}
+
+body[data-hud-layout='mobile-landscape'] #miniPlace {
+  font-size: 9.5px;
+  padding: 2px 6px;
+}
+
+body[data-hud-layout='mobile-landscape'] #miniMap::before {
+  font-size: 9px;
+  top: 2px;
+}
+
+/* Hide minimap in lobby, map view, immersive mode, and camera mode */
+body[data-play='lobby'] #miniMap,
+body.mapping #miniMap,
+body.clean #miniMap,
+body.ccd-on #miniMap {
+  display: none !important;
+}
+
+body.hud-idle #miniMap {
+  opacity: 0.62;
+}
+
+body.hud-idle #miniMap:hover {
+  opacity: 1;
+}
+
+#mapConsent:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  min-height: 42px;
+  font: 500 14px/1.45 system-ui;
+  cursor: pointer;
+}
+
+#mapConsent input {
+  appearance: auto;
+  width: 19px;
+  height: 19px;
+  accent-color: #cfb788;
+  flex: none;
+}
+
+#mapConsent small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+.mapping #guideRoute,
+.mapping #door {
+  display: none !important;
+}
+
+.mapping .tag.mark {
+  background: #8f3c2c;
+  transform: translate(-50%, -155%);
+}
+
+.mapping .tag.mark::after {
+  display: none;
+}
